@@ -3,7 +3,7 @@
 ## 🚀 WE ARE LAUNCHING ON PRODUCT HUNT!
 We are officially launching **CAPB** on Product Hunt! Support an open-source project by clicking the "Notify Me" button below to get an alert when we go live.
 
-[<img src="https://producthunt.com" alt="CAPTCHA Both - CAPB: The power of reCAPTCHA & Turnstile in one bot | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" />](https://producthunt.com)
+[<img src="https://producthunt.com" alt="CAPTCHA Both - CAPB: The power of reCAPTCHA & Turnstile in one bot | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" />](https://www.producthunt.com/products/captcha-both?embed=true&utm_source=embed&utm_medium=post_embed)
 
 ---
 
