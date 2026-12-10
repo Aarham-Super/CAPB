@@ -14,11 +14,14 @@ function forbidden(message) {
   });
 }
 
+function normalizedPath(pathname) {
+  try { return decodeURIComponent(pathname).replace(/\/{2,}/g, '/'); }
+  catch { return null; }
+}
+
 function isProtectedPath(pathname) {
-  let path;
-  try { path = decodeURIComponent(pathname); }
-  catch { return true; }
-  path = path.replace(/\/{2,}/g, '/').toLowerCase();
+  const path = pathname?.toLowerCase();
+  if (!path) return 'private';
 
   if (path === '/admin' || path.startsWith('/admin/')) return 'admin';
   if (path === '/api/admin' || path.startsWith('/api/admin/')) return 'admin';
@@ -28,7 +31,9 @@ function isProtectedPath(pathname) {
 }
 
 export async function onRequest(context) {
-  const access = isProtectedPath(new URL(context.request.url).pathname);
+  const url = new URL(context.request.url);
+  const pathname = normalizedPath(url.pathname);
+  const access = isProtectedPath(pathname);
   if (!access) return context.next();
 
   if (access === 'admin') {
@@ -36,6 +41,13 @@ export async function onRequest(context) {
     const clientIp = context.request.headers.get('CF-Connecting-IP')?.trim();
     if (!clientIp || country !== 'AU') {
       return forbidden('Admin access is available only from Australia. Requests without a verifiable Cloudflare IP and country are denied.');
+    }
+    if (pathname.toLowerCase() === '/admin' || pathname.toLowerCase().startsWith('/admin/')) {
+      let canonicalPath = `/Admin${pathname.slice(6)}`;
+      if (!pathname.slice(6)) canonicalPath += '/';
+      if (canonicalPath !== url.pathname) {
+        return Response.redirect(new URL(`${canonicalPath}${url.search}`, url.origin), 302);
+      }
     }
     return context.next();
   }
