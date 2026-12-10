@@ -1,53 +1,94 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>SessionAudit · CAPB Documentation</title>
-
+  <title>SessionAudit | CAPB Documentation</title>
   <meta name="description" content="SessionAudit explains the CAPB system architecture, security flow, and verification logic in detail.">
-
+  <link rel="canonical" href="https://capb.pages.dev/SessionAudit/">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="/functions/styles.css">
+  <script src="/site-settings.js" defer></script>
 </head>
-
-<body>
-
+<body class="project-page">
   <div class="app-shell">
-
     <header class="hero">
-      <p class="hero__eyebrow">CAPB SYSTEM AUDIT</p>
-      <h1>SessionAudit</h1>
-      <p class="hero__subhead">
-        SessionAudit provides full transparency into CAPB’s architecture, security flow, and verification logic.
-      </p>
+      <div>
+        <img class="brand-logo" src="logo.png" alt="SessionAudit logo">
+        <p class="hero__eyebrow">CAPB SYSTEM AUDIT</p>
+        <h1>SessionAudit</h1>
+        <p class="hero__subhead">SessionAudit provides full transparency into CAPB's architecture, security flow, and verification logic.</p>
+      </div>
+      <div class="hero__cta">
+        <a class="hero__button" href="/">Go to Main Page</a>
+        <a class="primary-button" href="/legal.html">Read Legal</a>
+      </div>
     </header>
-
-    <section class="portfolio__card">
-      <h2>Purpose</h2>
-      <p>
-        SessionAudit exists to document how CAPB processes authentication data and verification signals.
-      </p>
+    <section class="portfolio__card project-intro">
+      <h2>Inspect this browser session</h2>
+      <p>Session Audit documents how the CAPB demo works and provides a read-only check of the current browser's CAPB account session.</p>
+      <p>The check calls <code>GET /api/account/me</code>. It never asks for a password or exposes the session cookie; it reports only whether this browser has an active session and the account name returned by the API.</p>
     </section>
-
+    <section class="portfolio__card" aria-labelledby="session-check-title">
+      <h2 id="session-check-title">Current session status</h2>
+      <p>Run a read-only request for this browser's session. This does not create or save an audit log.</p>
+      <div class="hero__cta project-actions">
+        <button class="primary-button" id="session-check" type="button">Check this session</button>
+      </div>
+      <p class="status-panel" id="session-status" data-state="neutral" role="status" aria-live="polite">No check has been run yet.</p>
+    </section>
     <section class="portfolio__card">
-      <h2>System Flow</h2>
+      <h2>Verification path</h2>
       <ul>
-        <li>User interacts with HoverShield</li>
-        <li>Tokens are generated (Turnstile + reCAPTCHA)</li>
-        <li>EdgeGuard validates both tokens</li>
-        <li>Final result is returned</li>
+        <li><a href="/HoverShield/">HoverShield</a> gathers provider tokens in the browser.</li>
+        <li><a href="/EdgeGuard/">Edge Guard</a> sends those tokens to Google's and Cloudflare's verification services.</li>
+        <li>The browser displays the provider results; a CAPTCHA score alone is not identity verification.</li>
       </ul>
     </section>
-
     <section class="portfolio__card">
-      <h2>Privacy Model</h2>
-      <p>
-        CAPB does not store user data. All verification requests are processed in real time and discarded immediately.
-      </p>
+      <h2>Data notes</h2>
+      <p>This page only reads the signed-in account status when you choose to run the check. The separate account service stores a username and salted password hash in its database; it does not store a readable password. Verification data is sent to Google and Cloudflare for their assessments. See the <a href="/legal.html#privacy">privacy page</a> for details.</p>
     </section>
-
+    <footer class="footer">
+      <img class="footer-logo" src="/logo.png" alt="CAPTCHA Both logo">
+      <span>Made By Aarham</span>
+      <span>CAPTCHA Both</span>
+      <span>Copyright 2026 ©</span>
+      <a href="/">Main Page</a>
+      <a href="/sitemap.html">Sitemap</a>
+    </footer>
   </div>
-
+  <script>
+    document.getElementById('session-check').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const output = document.getElementById('session-status');
+      button.disabled = true;
+      output.dataset.state = 'info';
+      output.textContent = 'Checking this browser session…';
+      try {
+        const response = await fetch('/api/account/me', {
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          output.dataset.state = 'neutral';
+          output.textContent = 'No CAPB account is signed in on this browser.';
+        } else if (response.ok && typeof data.username === 'string') {
+          output.dataset.state = 'success';
+          output.textContent = `Active session for ${data.username}.`;
+        } else {
+          output.dataset.state = 'error';
+          output.textContent = data.error || `Session check failed (HTTP ${response.status}).`;
+        }
+      } catch {
+        output.dataset.state = 'error';
+        output.textContent = 'Could not reach the account service. Try again later.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>

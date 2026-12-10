@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://capb.pages.dev/api">
+  <meta name="description" content="Create a CAPTCHA Both account, manage API keys, and add dual reCAPTCHA and Turnstile verification to your website.">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/New-CAPB-LOGO-CHANGED-cropped.ico" sizes="any">
+  <link rel="stylesheet" href="/functions/styles.css">
+  <script src="/site-settings.js" defer></script>
+  <title>CAPB API | CAPTCHA Both</title>
+  <style>
+    #accountPanel { overflow: hidden; }
+    #accountPanel h3 { margin: 0; font-size: 1.25rem; }
+    #keyForm { padding: clamp(20px, 4vw, 34px); border: 1px solid rgba(125, 211, 252, .2); border-radius: 20px; background: linear-gradient(145deg, rgba(15, 34, 57, .92), rgba(8, 18, 32, .92)); box-shadow: 0 16px 42px rgba(0, 0, 0, .18); }
+    .auth-link { color: #7dd3fc; font-weight: 700; text-decoration: none; }
+    .auth-link:hover { text-decoration: underline; }
+    #accountPanel label { display: grid; gap: 7px; font-weight: 650; }
+    #accountPanel input { width: 100%; min-height: 46px; box-sizing: border-box; padding: 11px 13px; border: 1px solid #405977; border-radius: 10px; background: #071321; color: #f4f8ff; font: inherit; }
+    #accountPanel input:focus { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    #accountPanel button { min-height: 44px; padding: 10px 15px; border: 1px solid #38bdf8; border-radius: 10px; background: linear-gradient(110deg, #38bdf8, #67e8f9); color: #062033; font: inherit; font-weight: 750; cursor: pointer; }
+    #accountPanel button:hover { filter: brightness(1.08); }
+    #accountPanel #signOut, #accountPanel #deleteAccount, #accountPanel #copyKey { background: #102137; color: #e5eefb; border-color: #45617f; }
+    #accountPanel #deleteAccount { border-color: #f87171; color: #fecaca; }
+    #accountPanel #accountStatus { padding: 12px 14px; border: 1px solid #29415e; border-radius: 12px; background: #0b192a; }
+    #keyManager { padding-top: 18px; }
+    @media (max-width: 600px) { #keyForm { padding: 18px; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <img class="brand-logo" src="capb-logo-current.png" alt="CAPTCHA Both logo">
+        <p class="hero__eyebrow">DEVELOPER API</p>
+        <h1>CAPTCHA Both API</h1>
+        <p class="hero__subhead">Create and manage verification keys, check usage, and integrate the hosted challenge.</p>
+      </div>
+      <div class="hero__cta">
+        <a class="main-page-btn" href="/">Main Page</a>
+        <a class="hero__button" href="/sitemap.html">Sitemap</a>
+      </div>
+    </header>
+
+    <main class="legal-content">
+      <section class="portfolio__card" style="border:1px solid #fbbf24;">
+        <h2>Developer API</h2>
+        <p>This service is in an early release. Use a key only for a site you control. CAPTCHA checks can be wrong and should not be the only protection for sensitive actions. Do not put an API key in browser code. Account sign-in uses an invisible reCAPTCHA check; hosted visitor checks use both providers.</p>
+      </section>
+
+      <section class="portfolio__card" id="accountPanel">
+        <h2>Account and API keys</h2>
+        <p id="accountStatus" role="status" aria-live="polite">Checking account service…</p>
+        <div id="authPrompt" hidden style="display:none; gap:12px;">
+          <p>Sign in to manage your keys, or create an account to get started.</p>
+          <div class="hero__cta" style="flex-direction:row; flex-wrap:wrap;">
+            <a class="main-page-btn" href="/login">Sign in</a>
+            <a class="hero__button" href="/signup">Create account</a>
+          </div>
+        </div>
+
+        <div id="keyManager" hidden style="display:none; gap:20px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <p id="signedInAs" style="margin:0;"></p>
+            <button id="signOut" type="button">Sign out</button>
+          </div>
+          <form id="keyForm" style="display:grid; gap:12px;">
+            <h3>Create an API key</h3>
+            <label>Key name <input name="label" required maxlength="60" placeholder="My website"></label>
+            <label>Website origin <input name="siteOrigin" required type="url" placeholder="https://example.com"></label>
+            <label>Success page (must be on that origin) <input name="successUrl" required type="url" placeholder="https://example.com/verified"></label>
+            <label>Failure page (must be on that origin) <input name="failureUrl" required type="url" placeholder="https://example.com/try-again"></label>
+            <label>Daily check limit <input name="dailyLimit" required type="number" min="10" max="5000" value="100"></label>
+            <button type="submit">Create key</button>
+          </form>
+          <div id="newKeyNotice" hidden style="padding:16px; border:1px solid #fbbf24; border-radius:12px; overflow-wrap:anywhere;">
+            <strong>Copy this key now. It will not be shown again.</strong>
+            <code id="newKeyValue" style="display:block; margin:12px 0;"></code>
+            <button id="copyKey" type="button">Copy key</button>
+          </div>
+          <div>
+            <h3>API keys</h3>
+            <div id="keyList" aria-live="polite">Loading keys…</div>
+          </div>
+          <button id="deleteAccount" type="button" style="justify-self:start; border-color:#f87171;">Delete account and all keys</button>
+        </div>
+      </section>
+
+      <section class="portfolio__card">
+        <h2>Integration steps</h2>
+        <ol>
+          <li>Create an API key above. Keep it on your server and copy it somewhere private; CAPTCHA Both stores only a hash.</li>
+          <li>Your server requests a one-time check link, then sends the visitor to that link.</li>
+          <li>After verification, CAPTCHA Both returns the visitor to your registered success or failure page with a temporary result code.</li>
+          <li>Your server exchanges that code using the API key. Continue only when the result says <code>passed</code>.</li>
+        </ol>
+        <p>Checks expire after 10 minutes. Result codes expire after 5 minutes and can be used once. Each key has its own daily limit, shown in your account.</p>
+      </section>
+
+      <section class="portfolio__card">
+        <h2>1. Start a check from your server</h2>
+        <p>Example for a Node.js server. Keep <code>CAPB_API_KEY</code> in a server-side environment variable; never send it to the browser.</p>
+        <pre style="overflow:auto; padding:18px; border-radius:12px; background:#050914; color:#d9f3ff;"><code>const response = await fetch('https://capb.pages.dev/api/v1/checks', {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${process.env.CAPB_API_KEY}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ state: crypto.randomUUID() }) // Save this value in your server-side session.
+});
+
+if (!response.ok) throw new Error('Could not start CAPTCHA check');
+const { checkUrl } = await response.json();
+// Send the visitor's browser to checkUrl from your own server response.</code></pre>
+        <p>The request returns a unique <code>checkUrl</code>, plus its expiry and remaining daily usage.</p>
+      </section>
+
+      <section class="portfolio__card">
+        <h2>2. Exchange the result on your server</h2>
+        <p>Your registered callback receives <code>?capb_result=…</code>. Read that code on your server and exchange it; don’t trust a browser-supplied “passed” flag.</p>
+        <pre style="overflow:auto; padding:18px; border-radius:12px; background:#050914; color:#d9f3ff;"><code>const response = await fetch('https://capb.pages.dev/api/v1/results', {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${process.env.CAPB_API_KEY}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ code: capbResultFromCallback })
+});
+
+if (!response.ok) throw new Error('Could not confirm CAPTCHA result');
+const result = await response.json();
+// Compare this to the one-use state saved in your server-side session.
+if (result.status === 'passed' &amp;&amp; result.state === expectedState) {
+  // Continue the protected action on your server.
+} else {
+  // Deny or ask the visitor to try again.
+}</code></pre>
+        <p>Possible outcomes are <code>passed</code> and <code>failed</code>. A failure can identify <code>recaptcha</code>, <code>turnstile</code>, or both. A CAPTCHA result is not proof that someone is a bot or a person.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <img class="footer-logo" src="capb-logo-current.png" alt="CAPTCHA Both logo">
+      <span>Made By Aarham</span><span>CAPTCHA Both</span><span><strong>Copyright 2026 &copy;</strong></span>
+      <a href="/">Home</a><a href="/sitemap.html">Sitemap</a><a href="/legal.html#terms">Terms</a><a href="/legal.html#privacy">Privacy</a>
+    </footer>
+  </div>
+  <script>
+    const statusText = document.getElementById('accountStatus');
+    const authPrompt = document.getElementById('authPrompt');
+    const keyManager = document.getElementById('keyManager');
+    const keyList = document.getElementById('keyList');
+
+    async function api(path, options = {}) {
+      const response = await fetch(`/api/account/${path}`, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+        ...options
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+      return data;
+    }
+
+    function showAuthRequired() {
+      authPrompt.hidden = false;
+      authPrompt.style.display = 'grid';
+      keyManager.hidden = true;
+      keyManager.style.display = 'none';
+      statusText.textContent = 'Sign in to manage API keys.';
+    }
+
+    async function loadKeys() {
+      const { keys } = await api('keys');
+      keyList.replaceChildren();
+      if (!keys.length) { keyList.textContent = 'No API keys yet.'; return; }
+      for (const key of keys) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:grid;gap:8px;padding:14px 0;border-bottom:1px solid #45617f;overflow-wrap:anywhere';
+        const title = document.createElement('strong');
+        title.textContent = `${key.label} · ${key.revoked_at ? 'Revoked' : 'Active'}`;
+        const details = document.createElement('span');
+        details.textContent = `${key.key_prefix}… · ${key.used_today}/${key.daily_limit} checks today · ${key.site_origin}`;
+        row.append(title, details);
+        if (!key.revoked_at) {
+          const revoke = document.createElement('button');
+          revoke.type = 'button'; revoke.textContent = 'Revoke key';
+          revoke.addEventListener('click', async () => {
+            if (!confirm(`Revoke “${key.label}”? This cannot be undone.`)) return;
+            try { await api(`keys/${encodeURIComponent(key.id)}`, { method: 'DELETE' }); await loadKeys(); }
+            catch (error) { statusText.textContent = error.message; }
+          });
+          row.append(revoke);
+        }
+        keyList.append(row);
+      }
+    }
+
+    async function showAccount() {
+      const account = await api('me');
+      authPrompt.hidden = true;
+      authPrompt.style.display = 'none';
+      keyManager.hidden = false;
+      keyManager.style.display = 'grid';
+      document.getElementById('signedInAs').textContent = `Signed in as ${account.username}`;
+      statusText.textContent = 'Manage your API keys and daily usage below.';
+      await loadKeys();
+    }
+
+    document.getElementById('signOut').addEventListener('click', async () => {
+      try { await api('logout', { method: 'POST', body: '{}' }); } catch {}
+      document.getElementById('keyForm').reset();
+      showAuthRequired();
+    });
+
+    document.getElementById('deleteAccount').addEventListener('click', async () => {
+      if (!confirm('Permanently delete this account, its API keys, and its check records? This cannot be undone.')) return;
+      try {
+        await api('me', { method: 'DELETE' });
+        document.getElementById('newKeyNotice').hidden = true;
+        document.getElementById('newKeyValue').textContent = '';
+        statusText.textContent = 'Account and associated records deleted.';
+        showAuthRequired();
+      } catch (error) { statusText.textContent = error.message; }
+    });
+
+    document.getElementById('keyForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const values = Object.fromEntries(new FormData(form));
+      values.dailyLimit = Number(values.dailyLimit);
+      statusText.textContent = 'Creating API key…';
+      try {
+        const result = await api('keys', { method: 'POST', body: JSON.stringify(values) });
+        document.getElementById('newKeyValue').textContent = result.key;
+        document.getElementById('newKeyNotice').hidden = false;
+        statusText.textContent = result.message;
+        form.reset();
+        form.elements.dailyLimit.value = '100';
+        await loadKeys();
+      } catch (error) { statusText.textContent = error.message; }
+    });
+
+    document.getElementById('copyKey').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('newKeyValue').textContent); statusText.textContent = 'Key copied. Store it securely; it will not be shown again.'; }
+      catch { statusText.textContent = 'Copy failed. Select and copy the key manually.'; }
+    });
+
+    api('me').then(showAccount).catch(showAuthRequired);
+  </script>
+</body>
+</html>

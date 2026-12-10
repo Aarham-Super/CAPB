@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CAPB Admin</title>
+</head>
+<body style="margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; box-sizing:border-box; background:#07111f; color:#e5eefb; font:16px/1.5 system-ui,sans-serif;">
+  <main style="width:min(100%,560px); padding:clamp(24px,5vw,44px); box-sizing:border-box; border:1px solid #29415e; border-radius:24px; background:#0d1b2d; box-shadow:0 24px 80px #0008;">
+    <img src="../capb-logo-current.png" alt="CAPTCHA Both" width="72" height="72" style="object-fit:contain; border-radius:14px;">
+    <p style="margin:20px 0 4px; color:#7dd3fc; font-size:.8rem; font-weight:700; letter-spacing:.14em;">PRIVATE SITE CONTROLS</p>
+    <h1 style="margin:0 0 8px; font-size:clamp(2rem,7vw,3rem);">Admin</h1>
+    <p id="notice" role="status" style="color:#b8c8dc;">Sign in to edit the homepage announcement banner.</p>
+
+    <form id="loginForm" style="display:grid; gap:14px; margin-top:24px;">
+      <label>Username<input name="username" autocomplete="username" required placeholder="Enter username" style="display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff;"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required style="display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff;"></label>
+      <button type="submit" style="padding:13px 18px; border:0; border-radius:10px; background:#38bdf8; color:#062033; font-weight:750; cursor:pointer;">Sign in</button>
+    </form>
+
+    <form id="editorForm" hidden style="display:none; gap:14px; margin-top:24px;">
+      <label for="bannerText">Homepage announcement banner</label>
+      <textarea id="bannerText" maxlength="300" rows="5" placeholder="Write a short announcement. Leave blank to hide the banner." style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; resize:vertical;"></textarea>
+      <p style="margin:0; color:#9fb2ca; font-size:.9rem;">Up to 300 characters. Changes are shown to everyone after saving.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button type="submit" style="padding:12px 18px; border:0; border-radius:10px; background:#38bdf8; color:#062033; font-weight:750; cursor:pointer;">Save banner</button>
+        <button id="logoutButton" type="button" style="padding:12px 18px; border:1px solid #45617f; border-radius:10px; background:transparent; color:#e5eefb; cursor:pointer;">Sign out</button>
+      </div>
+    </form>
+    <p style="margin:28px 0 0; color:#7f93ad; font-size:.82rem;">CAPTCHA Both · Admin changes are stored securely by the site.</p>
+  </main>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const editorForm = document.getElementById('editorForm');
+    const notice = document.getElementById('notice');
+    const bannerText = document.getElementById('bannerText');
+
+    async function request(path, options = {}) {
+      const response = await fetch(`/api/admin/${path}`, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+        ...options
+      });
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await response.json().catch(() => ({})) : {};
+      if (!response.ok) {
+        const message = data.error || (response.status === 404 || !contentType.includes('application/json')
+          ? 'Admin API is not available yet. Redeploy the Pages project with its functions/ folder and check the SITE_CONTENT binding and admin secrets.'
+          : `Request failed (HTTP ${response.status}).`);
+        throw new Error(message);
+      }
+      return data;
+    }
+
+    request('content').then(() => { window.location.replace('/Admin/dashboard.html'); }).catch(() => {});
+
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = new FormData(loginForm);
+      notice.textContent = 'Signing in…';
+      try {
+        await request('login', { method: 'POST', body: JSON.stringify({ username: form.get('username'), password: form.get('password') }) });
+        await request('content');
+        window.location.assign('/Admin/dashboard.html');
+      } catch (error) {
+        notice.textContent = error.message;
+      }
+    });
+
+    editorForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      notice.textContent = 'Saving…';
+      try {
+        await request('content', { method: 'PUT', body: JSON.stringify({ banner: bannerText.value }) });
+        notice.textContent = 'Banner saved. It will appear on the homepage shortly.';
+      } catch (error) {
+        notice.textContent = error.message;
+      }
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      try { await request('logout', { method: 'POST', body: '{}' }); } catch {}
+      editorForm.hidden = true;
+      editorForm.style.display = 'none';
+      loginForm.hidden = false;
+      loginForm.style.display = 'grid';
+      loginForm.reset();
+      notice.textContent = 'You have signed out.';
+    });
+  </script>
+</body>
+</html>

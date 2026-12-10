@@ -9,6 +9,7 @@
   --status-error: #ff6b6b;
   --status-success: #4ade80;
   font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
 }
 
 *,
@@ -33,6 +34,7 @@ body {
   position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
+  line-height: 1.6;
 }
 
 body::before {
@@ -55,12 +57,13 @@ body::before {
   width: min(1400px, 95vw);
   position: relative;
   z-index: 1;
-  padding: 2.5rem;
+  padding: clamp(1.5rem, 2.2vw, 2.5rem);
   border-radius: 32px;
   background: linear-gradient(160deg, rgba(5, 9, 20, 0.95), rgba(18, 26, 52, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 40px 120px rgba(5, 9, 20, 0.85), 0 0 40px rgba(120, 240, 255, 0.08);
   margin-bottom: 3rem;
+  backdrop-filter: blur(18px);
 }
 
 .app-shell::after {
@@ -89,6 +92,26 @@ body::before {
   margin: 0 0 0.5rem;
 }
 
+.brand-logo {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 0 0 1rem;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(120, 240, 255, 0.25);
+}
+
+.footer-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-right: 0.45rem;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+}
+
 .hero h1 {
   margin: 0;
   font-size: clamp(2.2rem, 3vw, 2.9rem);
@@ -102,7 +125,7 @@ body::before {
 }
 
 .hero__body {
-  margin-top: 0.6rem;
+  margin-top: 0.75rem;
   color: rgba(255, 255, 255, 0.68);
 }
 
@@ -123,12 +146,22 @@ body::before {
   color: #03050f;
   box-shadow: 0 15px 20px rgba(120, 240, 255, 0.18);
   cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
 }
 
 .hero__button:hover {
   transform: translateY(-2px);
   box-shadow: 0 20px 30px rgba(120, 240, 255, 0.3);
+}
+
+.hero__button:focus-visible,
+.ghost-button:focus-visible,
+.main-page-btn:focus-visible,
+.portfolio__link:focus-visible,
+.legal-actions a:focus-visible,
+.footer a:focus-visible {
+  outline: 2px solid rgba(120, 240, 255, 0.9);
+  outline-offset: 3px;
 }
 
 .ghost-button {
@@ -140,12 +173,13 @@ body::before {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .ghost-button:hover {
   transform: translateY(-2px);
   border-color: rgba(120, 240, 255, 0.8);
+  background: rgba(120, 240, 255, 0.06);
 }
 
 .card-grid {
@@ -168,6 +202,7 @@ body::before {
   padding: 1.6rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
 }
 
 .portfolio__card h2 {
@@ -182,6 +217,24 @@ body::before {
   display: inline-block;
   margin-top: 0.6rem;
   overflow-wrap: anywhere;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.portfolio__link:hover {
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .captcha-card {
@@ -196,6 +249,7 @@ body::before {
   flex-direction: column;
   gap: 0.9rem;
   box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
 }
 
 .captcha-card::after {
@@ -359,6 +413,121 @@ body::before {
   color: rgba(255, 255, 255, 0.7);
 }
 
+.faq {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.5fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid rgba(120, 240, 255, 0.2);
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(14, 24, 46, 0.96), rgba(8, 14, 29, 0.92));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2);
+}
+
+.faq-heading {
+  align-self: start;
+  position: sticky;
+  top: 1.5rem;
+}
+
+.faq-kicker {
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.faq h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  letter-spacing: -0.04em;
+}
+
+.faq-intro {
+  margin: 0.55rem 0 0;
+  color: rgba(233, 243, 255, 0.68);
+  line-height: 1.75;
+}
+
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.faq-card {
+  min-height: 190px;
+  padding: 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 19px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.faq-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(120, 240, 255, 0.42);
+  background: rgba(120, 240, 255, 0.055);
+}
+
+.faq-label {
+  margin: 0 0 0.7rem;
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.faq-card h3 {
+  margin: 0 0 0.6rem;
+  color: #f4fbff;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.faq-card > p:last-child {
+  margin: 0;
+  color: rgba(233, 243, 255, 0.72);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.faq-card a,
+.faq-policy-link {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.faq-policy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+@media (max-width: 700px) {
+  .faq {
+    grid-template-columns: 1fr;
+  }
+
+  .faq-heading {
+    position: static;
+  }
+
+  .faq-list {
+    grid-template-columns: 1fr;
+  }
+
+  .faq-card {
+    min-height: 0;
+  }
+}
+
 .footer {
   margin: 3rem auto 0;
   font-size: 0.85rem;
@@ -369,6 +538,7 @@ body::before {
   color: rgba(255, 255, 255, 0.65);
   text-transform: uppercase;
   letter-spacing: 0.2em;
+  padding-bottom: 0.25rem;
 }
 
 .main-page-btn {
@@ -384,12 +554,13 @@ body::before {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .main-page-btn:hover {
   transform: translateY(-1px);
   border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(120, 240, 255, 0.05);
 }
 
 .main-page-btn[disabled] {
@@ -449,6 +620,7 @@ body::before {
   flex-direction: column;
   gap: 0.6rem;
   z-index: 20;
+  backdrop-filter: blur(14px);
 }
 
 .cookie-content {
@@ -524,17 +696,87 @@ body::before {
   text-transform: uppercase;
   font-size: 0.7rem;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .legal-actions a:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 18px rgba(120, 240, 255, 0.25);
+  background: rgba(120, 240, 255, 0.18);
+}
+
+.project-page .app-shell {
+  width: min(1480px, 98vw);
+  padding: clamp(2.4rem, 3.4vw, 3.6rem);
+}
+
+.project-page .hero {
+  margin-bottom: 3rem;
+}
+
+.project-page .hero h1 {
+  font-size: clamp(3.2rem, 5vw, 5rem);
+}
+
+.project-page .hero__subhead {
+  max-width: 64ch;
+  font-size: 1.14rem;
+}
+
+.project-page .hero__button,
+.project-page .main-page-btn,
+.project-page .primary-button {
+  padding: 1rem 2.15rem;
+  font-size: 1.02rem;
+}
+
+.project-page .project-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.project-page .project-intro {
+  padding: 2.3rem;
+  margin-bottom: 1.25rem;
+}
+
+.project-page .project-intro h2 {
+  font-size: 1.55rem;
+}
+
+.project-page .portfolio__card {
+  padding: 2.35rem;
+  min-height: 250px;
+}
+
+.project-page .portfolio__card h2 {
+  font-size: 1.55rem;
+}
+
+.project-page .portfolio__card p,
+.project-page .portfolio__card li {
+  font-size: 1.08rem;
+  line-height: 1.8;
+}
+
+.project-page .portfolio {
+  gap: 1.25rem;
+}
+
+.project-page .portfolio__card + .portfolio__card {
+  margin-top: 0;
+}
+
+.project-page .footer {
+  margin-top: 4rem;
 }
 
 @media (max-width: 640px) {
   .app-shell {
-    padding: 1.5rem;
+    padding: 1.2rem;
   }
   .hero {
     flex-direction: column;
@@ -543,5 +785,24 @@ body::before {
   .hero__button {
     width: 100%;
     text-align: center;
+  }
+  .footer {
+    letter-spacing: 0.12em;
+    gap: 0.35rem 0.8rem;
+  }
+  .cookie-banner {
+    right: 0.75rem;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    max-width: none;
+  }
+  .project-page .hero h1 {
+    font-size: clamp(2.4rem, 9vw, 3.4rem);
+  }
+  .project-page .portfolio__card {
+    padding: 1.5rem;
+  }
+  .project-page .project-intro {
+    padding: 1.7rem;
   }
 }

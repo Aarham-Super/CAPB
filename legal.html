@@ -3,79 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CAPB Legal</title>
+  <link rel="canonical" href="https://capb.pages.dev/legal.html">
+  <meta name="description" content="CAPTCHA Both terms and privacy information, including account security, CAPTCHA verification, API usage, and personal information handling.">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/New-CAPB-LOGO-CHANGED-cropped.ico" sizes="any">
+  <link rel="apple-touch-icon" href="capb-logo-current.png">
+  <title>CAPTCHA Both Terms of Use | Privacy Policy</title>
   <link rel="stylesheet" href="functions/styles.css">
+  <script src="/site-settings.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="hero">
       <div>
-        <p class="hero__eyebrow">LEGAL &amp; PRIVACY</p>
-        <h1>CAPTCHA Both Legal Details</h1>
+        <img class="brand-logo" src="capb-logo-current.png" alt="CAPTCHA Both logo">
+        <p class="hero__eyebrow">TERMS &amp; PRIVACY</p>
+        <h1>CAPTCHA Both Terms of Use</h1>
         <p class="hero__subhead">
-          One page, two sections: the Terms of Conditions and the Privacy Policy live together so you can read both without switching tabs. They describe how reCAPTCHA, Cloudflare, and CAPB relate to one another.
+          This page explains how CAPTCHA Both is used, what we collect, and the rules that apply to visitors.
+        </p>
+        <p class="hero__body">
+          Read the terms carefully, then return to the <a href="index.html">main page</a> or review the <a href="sitemap.html">sitemap</a>.
         </p>
       </div>
       <div class="hero__cta">
         <a class="main-page-btn" href="index.html">Main Page</a>
+        <a class="hero__button" href="sitemap.html">Sitemap</a>
       </div>
     </header>
 
     <main class="legal-content">
-      <section id="terms">
-        <h2>Terms of Conditions</h2>
+      <section id="terms" class="portfolio__card">
+        <h2>Terms of Use</h2>
         <p>
-          This site orchestrates Google reCAPTCHA v3 and Cloudflare Turnstile in a single experience. When you click “Verify Human Identity,” the widgets evaluate your session and return tokens. Our worker posts those tokens back to Google and Cloudflare, checks `success` flags, and reports status without storing raw tokens longer than needed.
+          CAPTCHA Both is a portfolio and demonstration site operated by <strong>Aarham</strong>. It exists to showcase verification UX, project pages, and supporting legal content.
         </p>
         <p>
-          We match the verbiage that the vendors expect: please review <a href="https://cloud.google.com/terms" target="_blank" rel="noreferrer noopener">Google’s terms</a> and <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noreferrer noopener">Cloudflare’s terms</a>. CAPB simply adds a thin UI layer plus the worker that orchestrates both services.
+          Visitors may use the site for lawful, personal, and professional review only. You must not abuse the verification flow, attempt to bypass security controls, or use automated tools to overload the site.
         </p>
         <p>
-          Things we do not do:
+          Keep your username, password, and API key private. Never post them publicly or send them to another person. CAPTCHA Both will never ask you to send your password in a message. If you think someone else has accessed your account, stop using the key and revoke it.
+        </p>
+        <p>
+          Customer API checks are intended to help websites assess automated traffic. A successful result means the configured provider checks passed their validation rules; it is not a guarantee that a visitor is human or that a request is safe. Customers are responsible for setting their own access decisions and registered success and failure destinations.
+        </p>
+        <p>
+          API keys will be shown once when created and can be revoked. Customers must keep keys on their server and protect their configured return URLs. Usage limits may restrict or pause checks when an account reaches its quota.
+        </p>
+        <p>
+          If the site later adds paid features, separate purchase terms and clear pricing will be provided before checkout. Until then, this page applies to the public portfolio site only.
+        </p>
+        <p>
+          Basic rules:
         </p>
         <ul>
-          <li>We do not repurpose your token data for advertising or analytics beyond the original vendors.</li>
-          <li>We do not store personal data outside the minimal logs needed for debugging.</li>
-          <li>We do not inject trackers or fingerprinting code—only the approved widget scripts run.</li>
-          <li>We do not modify Google or Cloudflare’s scoring or policy decisions.</li>
-          <li>We do not share access keys or secrets with third parties.</li>
+          <li>Use the site responsibly and lawfully.</li>
+          <li>Do not attempt to interfere with the CAPTCHA or worker endpoints.</li>
+          <li>Do not scrape, clone, or redistribute the site content without permission.</li>
+          <li>Any future paid service will have its own checkout terms.</li>
         </ul>
         <p>
-          This translates into a simple compliance story: CAPB is a portfolio work that demonstrates worker orchestration, documentation, and policy handling within Cloudflare Pages.
+          This page is a working draft and should be reviewed by a qualified legal professional before production use.
         </p>
       </section>
 
-      <section id="privacy">
+      <section id="privacy" class="portfolio__card">
         <h2>Privacy Policy</h2>
         <p>
-          Visiting `capb.pages.dev` fires only the official widget scripts and the Cloudflare Worker. The only cookies present are the ones set by reCAPTCHA and Turnstile. We do not add analytics cookies, marketing pixels, or tracking beacons.
+          CAPTCHA Both uses only the data needed to operate the site, display the verification widgets, and respond to your actions.
         </p>
         <p>
-          We do not build user profiles; we do not collect emails, phone numbers, or financial details; we do not keep your browsing history beyond the request headers your browser already sends.
+          CAPTCHA Both does not sell personal information. We do not use account or verification data to build advertising profiles. Advertising or analytics providers, if enabled on a page, may process data under their own policies.
         </p>
         <p>
-          The visitor data flow is: browser → Google &amp; Cloudflare → worker → you see success/failure. Nothing else ingests that stream. The tokens expire quickly and cannot be replayed.
+          Google reCAPTCHA and Cloudflare Turnstile process browser and interaction signals to assess automated traffic. Depending on the provider and configuration, these signals can include technical details such as IP address, browser information, and interaction data. The CAPTCHA widgets do not use your camera to watch you. Review the providers' own privacy information for details about their handling of these signals.
         </p>
         <p>
-          Want more detail? Read the vendor policies:
+          The API account asks for a username and password, not an email address. The readable password is not stored; a salted password hash is stored so the service can check logins. API keys are shown once when created; only a hash is stored, together with the key label, website origin, callback URLs, daily limit, and usage records. CAPTCHA response tokens are sent to Google and Cloudflare for verification and are not saved as account history. Short-lived check records include the customer-provided state, result, and callback details, and are automatically cleaned up within seven days after expiry.
+        </p>
+        <p>
+          CAPTCHA Both does not sell or rent account information. It shares only the technical information needed with Cloudflare to host the site and store account data, and with Google and Cloudflare to check CAPTCHA requests. Those providers may process browser and network signals, such as IP address, browser details, and interactions, to detect automated traffic. We do not share account information for advertising.
+        </p>
+        <p>
+          Account owners can delete their account from the API account page. Deletion removes the account, its keys, and related check records from the active application database. Cloudflare may retain encrypted backups or operational records under its own platform retention policies.
+        </p>
+        <p>
+          If you have questions about privacy or data handling, please review the main page or contact the site owner directly.
+        </p>
+        <p>
+          This page describes the current implementation and is general information, not legal advice. The service is an early release; please do not submit sensitive personal information in the state field or callback URLs.
         </p>
         <div class="legal-actions">
-          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer noopener">Google Privacy</a>
-          <a href="https://www.cloudflare.com/security-and-compliance/privacy/" target="_blank" rel="noreferrer noopener">Cloudflare Privacy</a>
-          <a href="https://cloud.google.com/terms" target="_blank" rel="noreferrer noopener">reCAPTCHA Terms</a>
-          <a href="https://www.cloudflare.com/terms/" target="_blank" rel="noreferrer noopener">Cloudflare Terms</a>
+          <a href="https://docs.cloud.google.com/recaptcha/docs" target="_blank" rel="noreferrer noopener">Google reCAPTCHA documentation and policies</a>
+          <a href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/" target="_blank" rel="noreferrer noopener">Cloudflare Turnstile privacy information</a>
+          <a href="https://www.oaic.gov.au/privacy/australian-privacy-principles/read-the-australian-privacy-principles" target="_blank" rel="noreferrer noopener">Australian Privacy Principles</a>
         </div>
-        <p>
-          If you have questions, file a “CAPB Privacy Request” ticket through Cloudflare Pages support and we’ll examine the limited logs we keep.
-        </p>
       </section>
     </main>
 
     <footer class="footer">
+      <img class="footer-logo" src="capb-logo-current.png" alt="CAPTCHA Both logo">
       <span>Made By Aarham</span>
       <span>CAPTCHA Both</span>
-      <span><strong>Copyright 2026 ©</strong></span>
+      <span><strong>Copyright 2026 &copy;</strong></span>
       <a href="index.html">Main Page</a>
+      <a href="sitemap.html">Sitemap</a>
       <a href="legal.html#terms">Terms</a>
       <a href="legal.html#privacy">Privacy</a>
     </footer>

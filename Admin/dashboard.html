@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CAPB Site Controls</title>
+</head>
+<body style="margin:0; min-height:100vh; padding:24px; box-sizing:border-box; background:#07111f; color:#e5eefb; font:16px/1.5 system-ui,sans-serif;">
+  <main style="width:min(100%,920px); margin:0 auto;">
+    <header style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin:12px 0 28px;">
+      <div style="display:flex; align-items:center; gap:14px;"><img src="../capb-logo-current.png" alt="CAPTCHA Both" width="58" height="58" style="object-fit:contain; border-radius:12px;"><div><p style="margin:0; color:#7dd3fc; font-size:.78rem; font-weight:700; letter-spacing:.14em;">PRIVATE SITE CONTROLS</p><h1 style="margin:0; font-size:clamp(1.8rem,5vw,2.6rem);">Admin dashboard</h1></div></div>
+      <button id="logoutButton" style="padding:11px 16px; border:1px solid #45617f; border-radius:10px; background:#0d1b2d; color:#e5eefb; cursor:pointer;">Sign out</button>
+    </header>
+
+    <p id="notice" role="status" style="padding:12px 16px; border:1px solid #29415e; border-radius:12px; background:#0d1b2d; color:#b8c8dc;">Loading saved site content…</p>
+
+    <section id="dashboardMenu" aria-label="Choose a site control" style="display:grid; gap:16px; margin:22px 0;">
+      <a href="/Admin/dashboard.html?panel=banner" data-open-panel="banner" style="width:100%; min-height:142px; padding:26px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px; text-align:left; text-decoration:none; border:1px solid #45617f; border-radius:20px; background:linear-gradient(115deg,#102137,#12344b); color:#fff; cursor:pointer; box-shadow:0 14px 34px #0004;"><strong style="font-size:clamp(1.5rem,4vw,2.2rem);">Banner</strong><span style="font-size:1rem; color:#b8c8dc;">Change or remove the announcement shown near the top of the homepage.</span></a>
+      <a href="/Admin/dashboard.html?panel=theme" data-open-panel="theme" style="width:100%; min-height:142px; padding:26px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px; text-align:left; text-decoration:none; border:1px solid #45617f; border-radius:20px; background:linear-gradient(115deg,#102137,#12344b); color:#fff; cursor:pointer; box-shadow:0 14px 34px #0004;"><strong style="font-size:clamp(1.5rem,4vw,2.2rem);">Theme &amp; Holidays</strong><span style="font-size:1rem; color:#b8c8dc;">Choose site colors and set a seasonal message or holiday look.</span></a>
+      <a href="/Admin/dashboard.html?panel=home" data-open-panel="home" style="width:100%; min-height:142px; padding:26px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px; text-align:left; text-decoration:none; border:1px solid #45617f; border-radius:20px; background:linear-gradient(115deg,#102137,#12344b); color:#fff; cursor:pointer; box-shadow:0 14px 34px #0004;"><strong style="font-size:clamp(1.5rem,4vw,2.2rem);">Homepage Text</strong><span style="font-size:1rem; color:#b8c8dc;">Edit the main heading and introduction visitors see.</span></a>
+      <a href="/Admin/dashboard.html?panel=projects" data-open-panel="projects" style="width:100%; min-height:142px; padding:26px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:8px; text-align:left; text-decoration:none; border:1px solid #45617f; border-radius:20px; background:linear-gradient(115deg,#102137,#12344b); color:#fff; cursor:pointer; box-shadow:0 14px 34px #0004;"><strong style="font-size:clamp(1.5rem,4vw,2.2rem);">Project Spotlights</strong><span style="font-size:1rem; color:#b8c8dc;">Update the HoverShield, Edge Guard, and Session Audit cards.</span></a>
+    </section>
+
+    <form id="contentForm" style="display:none; gap:20px; padding:clamp(20px,4vw,36px); border:1px solid #29415e; border-radius:22px; background:#0d1b2d; box-shadow:0 24px 80px #0006;">
+      <button id="backToMenu" type="button" style="justify-self:start; padding:11px 16px; border:1px solid #45617f; border-radius:10px; background:#102137; color:#e5eefb; cursor:pointer;">← All admin tools</button>
+      <div data-panel="banner" style="display:grid; gap:14px;">
+      <label style="display:grid; gap:7px; font-weight:650;">Announcement banner
+        <textarea name="banner" maxlength="300" rows="3" placeholder="Leave blank to hide the banner." style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit; resize:vertical;"></textarea>
+        <small style="color:#9fb2ca; font-weight:400;">Up to 300 characters. Leave blank to remove it from the homepage.</small>
+      </label>
+      <button id="clearBannerButton" type="button" style="justify-self:start; padding:10px 14px; border:1px solid #45617f; border-radius:10px; background:#102137; color:#fff; cursor:pointer;">Clear Banner</button>
+      </div>
+      <div data-panel="theme" style="display:none; gap:20px;">
+      <label style="display:grid; gap:7px; font-weight:650;">Color theme
+        <select name="theme" style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit;">
+          <option value="original">Original CAPB colors</option>
+          <option value="ocean">Ocean</option>
+          <option value="sunset">Sunset</option>
+          <option value="winter">Winter</option>
+          <option value="holiday">Holiday</option>
+          <option value="spring">Spring</option>
+        </select>
+        <small style="color:#9fb2ca; font-weight:400;">Changes the site colors while keeping the existing layout and CSS file.</small>
+      </label>
+      <div style="display:grid; gap:10px;">
+        <strong>Quick theme buttons</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:9px;">
+          <button type="button" data-theme="original" style="padding:10px 14px; border:1px solid #78f0ff; border-radius:999px; background:#101a34; color:#fff; cursor:pointer;">Original</button>
+          <button type="button" data-theme="ocean" style="padding:10px 14px; border:1px solid #5eead4; border-radius:999px; background:#082631; color:#fff; cursor:pointer;">Ocean</button>
+          <button type="button" data-theme="sunset" style="padding:10px 14px; border:1px solid #fda4af; border-radius:999px; background:#35162f; color:#fff; cursor:pointer;">Sunset</button>
+          <button type="button" data-theme="winter" style="padding:10px 14px; border:1px solid #bfdbfe; border-radius:999px; background:#10233e; color:#fff; cursor:pointer;">Winter</button>
+          <button type="button" data-theme="holiday" style="padding:10px 14px; border:1px solid #86efac; border-radius:999px; background:#192a1b; color:#fff; cursor:pointer;">Holiday</button>
+          <button type="button" data-theme="spring" style="padding:10px 14px; border:1px solid #d8b4fe; border-radius:999px; background:#301b3a; color:#fff; cursor:pointer;">Spring</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:9px;">
+          <button id="holidayPreset" type="button" style="padding:10px 14px; border:1px solid #86efac; border-radius:10px; background:#192a1b; color:#fff; cursor:pointer;">Apply Holiday Look</button>
+          <button id="hideSeasonButton" type="button" style="padding:10px 14px; border:1px solid #45617f; border-radius:10px; background:#102137; color:#fff; cursor:pointer;">Hide Seasonal Message</button>
+        </div>
+        <small style="color:#9fb2ca;">Quick buttons save their change to the live site right away.</small>
+      </div>
+      <label style="display:grid; gap:7px; font-weight:650;">Seasonal message or decoration text
+        <input name="seasonalMessage" maxlength="240" placeholder="Example: Happy holidays from CAPB!" style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit;">
+        <small style="color:#9fb2ca; font-weight:400;">Shown in a decorative strip near the top. Leave empty to hide it.</small>
+      </label>
+      </div>
+      <div data-panel="home" style="display:none; gap:20px;">
+      <label style="display:grid; gap:7px; font-weight:650;">Homepage headline
+        <input name="headline" maxlength="15" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit;">
+        <small style="color:#9fb2ca; font-weight:400;">Up to 15 characters.</small>
+      </label>
+      <label style="display:grid; gap:7px; font-weight:650;">Homepage introduction
+        <textarea name="intro" maxlength="500" rows="5" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit; resize:vertical;"></textarea>
+        <small style="color:#9fb2ca; font-weight:400;">Up to 500 characters.</small>
+      </label>
+      </div>
+      <fieldset data-panel="projects" style="display:none; gap:18px; padding:18px; border:1px solid #29415e; border-radius:14px;">
+        <legend style="padding:0 8px; font-weight:700;">Project spotlight cards</legend>
+        <label style="display:grid; gap:7px; font-weight:650;">HoverShield title<input name="project1Title" maxlength="120" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit;"></label>
+        <label style="display:grid; gap:7px; font-weight:650;">HoverShield description<textarea name="project1Description" maxlength="500" rows="3" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit; resize:vertical;"></textarea></label>
+        <label style="display:grid; gap:7px; font-weight:650;">Edge Guard title<input name="project2Title" maxlength="120" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit;"></label>
+        <label style="display:grid; gap:7px; font-weight:650;">Edge Guard description<textarea name="project2Description" maxlength="500" rows="3" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit; resize:vertical;"></textarea></label>
+        <label style="display:grid; gap:7px; font-weight:650;">Session Audit title<input name="project3Title" maxlength="120" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit;"></label>
+        <label style="display:grid; gap:7px; font-weight:650;">Session Audit description<textarea name="project3Description" maxlength="500" rows="3" required style="width:100%; box-sizing:border-box; padding:13px; border:1px solid #45617f; border-radius:10px; background:#081321; color:#fff; font:inherit; resize:vertical;"></textarea></label>
+      </fieldset>
+      <div style="display:flex; flex-wrap:wrap; gap:12px;">
+        <button type="submit" style="padding:13px 19px; border:0; border-radius:10px; background:#38bdf8; color:#062033; font-weight:750; cursor:pointer;">Save live changes</button>
+        <button id="resetButton" type="button" style="padding:13px 19px; border:1px solid #45617f; border-radius:10px; background:#102137; color:#e5eefb; font-weight:700; cursor:pointer;">Restore original site</button>
+        <button id="backToMenuBottom" type="button" style="padding:13px 19px; border:1px solid #45617f; border-radius:10px; background:#102137; color:#e5eefb; font-weight:700; cursor:pointer;">Back to admin tools</button>
+        <a href="/" style="align-self:center; color:#7dd3fc;">View homepage</a>
+      </div>
+    </form>
+    <p style="margin:18px 0; color:#7f93ad; font-size:.9rem;">Changes are stored in Cloudflare KV and appear on the homepage without another deployment. Text is treated as plain text for safety.</p>
+    <footer style="display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:32px 0 12px; padding:20px 0; border-top:1px solid #29415e; color:#b8c8dc;">
+      <span>Made By Aarham</span>
+      <span>CAPTCHA Both</span>
+      <span><strong>Copyright 2026 &copy;</strong></span>
+      <a href="/" style="color:#7dd3fc;">Home</a>
+      <a href="/sitemap.html" style="color:#7dd3fc;">Sitemap</a>
+    </footer>
+  </main>
+  <script>
+    const form = document.getElementById('contentForm');
+    const notice = document.getElementById('notice');
+    const dashboardMenu = document.getElementById('dashboardMenu');
+    const panels = [...document.querySelectorAll('[data-panel]')];
+    const panelName = new URLSearchParams(window.location.search).get('panel');
+    if (['banner', 'theme', 'home', 'projects'].includes(panelName)) {
+      dashboardMenu.style.display = 'none';
+      form.style.display = 'grid';
+      panels.forEach(panel => { panel.style.display = panel.dataset.panel === panelName ? 'grid' : 'none'; });
+    }
+    function backToMenu() {
+      window.location.assign('/Admin/dashboard.html');
+    }
+    document.getElementById('backToMenu').addEventListener('click', backToMenu);
+    document.getElementById('backToMenuBottom').addEventListener('click', backToMenu);
+    const defaults = {
+      headline: 'CAPTCHA Both',
+      intro: 'CAPTCHA Both is Aarham\'s Cloudflare Pages portfolio, with interactive Google reCAPTCHA Enterprise and Cloudflare Turnstile demos backed by server-side token checks.',
+      banner: '',
+      theme: 'original',
+      seasonalMessage: '',
+      project1Title: 'Project Spotlight - HoverShield',
+      project1Description: 'Try the live two-provider challenge: collect a Turnstile token, request a reCAPTCHA Enterprise score, and send both to the CAPB verification function.',
+      project2Title: 'Project Spotlight - Edge Guard',
+      project2Description: 'Inspect the real Pages Function that checks provider tokens. Its spotlight includes a live health check confirming that requests missing required tokens are rejected.',
+      project3Title: 'Project Spotlight - Session Audit',
+      project3Description: 'Read the verification flow and privacy notes, then check whether this browser has an active CAPB account session using a read-only API request.'
+    };
+
+    async function api(path, options = {}) {
+      const response = await fetch(`/api/admin/${path}`, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+        ...options
+      });
+      const type = response.headers.get('content-type') || '';
+      const data = type.includes('application/json') ? await response.json().catch(() => ({})) : {};
+      if (response.status === 401) {
+        window.location.replace('/Admin/');
+        throw new Error('Please sign in again.');
+      }
+      if (!response.ok) throw new Error(data.error || `Request failed (HTTP ${response.status}).`);
+      return data;
+    }
+
+    async function saveQuickChange(values, message) {
+      notice.textContent = 'Applying change…';
+      try {
+        await api('content', { method: 'PUT', body: JSON.stringify(values) });
+        for (const [field, value] of Object.entries(values)) {
+          if (form.elements[field]) form.elements[field].value = value;
+        }
+        notice.textContent = message;
+      } catch (error) {
+        notice.textContent = error.message;
+      }
+    }
+
+    api('content').then(data => {
+      form.elements.banner.value = data.banner || '';
+      form.elements.theme.value = data.theme || defaults.theme;
+      form.elements.seasonalMessage.value = data.seasonalMessage || '';
+      form.elements.headline.value = data.headline || defaults.headline;
+      form.elements.intro.value = data.intro || defaults.intro;
+      for (const field of ['project1Title', 'project1Description', 'project2Title', 'project2Description', 'project3Title', 'project3Description']) {
+        form.elements[field].value = data[field] || defaults[field];
+      }
+      notice.textContent = 'Signed in. Edit the fields and save to publish changes.';
+    }).catch(error => { notice.textContent = error.message; });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      notice.textContent = 'Saving…';
+      try {
+        await api('content', { method: 'PUT', body: JSON.stringify({
+          banner: form.elements.banner.value,
+          theme: form.elements.theme.value,
+          seasonalMessage: form.elements.seasonalMessage.value,
+          headline: form.elements.headline.value,
+          intro: form.elements.intro.value,
+          project1Title: form.elements.project1Title.value,
+          project1Description: form.elements.project1Description.value,
+          project2Title: form.elements.project2Title.value,
+          project2Description: form.elements.project2Description.value,
+          project3Title: form.elements.project3Title.value,
+          project3Description: form.elements.project3Description.value
+        }) });
+        notice.textContent = 'Saved. The homepage will show these changes shortly.';
+      } catch (error) {
+        notice.textContent = error.message;
+      }
+    });
+
+    document.querySelectorAll('[data-theme]').forEach(button => {
+      button.addEventListener('click', () => saveQuickChange({ theme: button.dataset.theme }, `${button.textContent} theme applied to the live site.`));
+    });
+
+    document.getElementById('holidayPreset').addEventListener('click', () => saveQuickChange({
+      theme: 'holiday',
+      seasonalMessage: 'Happy holidays from CAPTCHA Both!'
+    }, 'Holiday look and message applied to the live site.'));
+
+    document.getElementById('clearBannerButton').addEventListener('click', () => saveQuickChange({ banner: '' }, 'The homepage banner has been cleared.'));
+    document.getElementById('hideSeasonButton').addEventListener('click', () => saveQuickChange({ seasonalMessage: '' }, 'The seasonal message has been hidden.'));
+
+    document.getElementById('resetButton').addEventListener('click', () => {
+      for (const field of Object.keys(defaults)) form.elements[field].value = defaults[field];
+      notice.textContent = 'Original CAPB content and colors selected. Save to apply the reset.';
+      form.requestSubmit();
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      try { await api('logout', { method: 'POST', body: '{}' }); } catch {}
+      window.location.replace('/Admin/');
+    });
+  </script>
+</body>
+</html>

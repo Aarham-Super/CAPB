@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://capb.pages.dev/signup">
+  <meta name="description" content="Create a CAPTCHA Both developer account to manage verification API keys.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/New-CAPB-LOGO-CHANGED-cropped.ico" sizes="any">
+  <link rel="stylesheet" href="/functions/styles.css">
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX"></script>
+  <script src="/site-settings.js" defer></script>
+  <title>Create an Account | CAPTCHA Both</title>
+  <style>
+    .signup-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);align-items:center;gap:clamp(22px,5vw,54px);width:min(100%,1000px);margin:0 auto}
+    .signup-copy{padding:clamp(8px,2vw,24px)}.signup-copy h1{margin:0;font-size:clamp(2rem,5vw,3.4rem);line-height:1.08}.signup-copy p{max-width:48ch;color:#bdcde0}
+    .signup-card{display:grid;gap:17px;padding:clamp(22px,4vw,36px);border:1px solid rgba(120,240,255,.24);border-radius:24px;background:linear-gradient(150deg,rgba(17,36,59,.96),rgba(7,15,28,.98));box-shadow:0 26px 70px #0006}
+    .signup-card h2{margin:0;font-size:1.5rem}.signup-card label{display:grid;gap:7px;font-weight:650}.signup-card input{width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;border:1px solid #405977;border-radius:11px;background:#071321;color:#f4f8ff;font:inherit}
+    .signup-card input:focus{outline:2px solid #38bdf8;outline-offset:2px}.signup-card button{min-height:48px;padding:12px 18px;border:0;border-radius:11px;background:linear-gradient(110deg,#38bdf8,#67e8f9);color:#062033;font:inherit;font-weight:750;cursor:pointer}.signup-card button:disabled{opacity:.65;cursor:wait}
+    .signup-note{margin:0;color:#a8b9ce;font-size:.9rem}#signupStatus{min-height:1.5em;margin:0;color:#b8c8dc}.signup-footer{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px}.signup-footer a{color:#7dd3fc}
+    @media(max-width:720px){.signup-layout{grid-template-columns:1fr}.signup-copy{padding:0}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="signup-layout">
+      <section class="signup-copy">
+        <img class="brand-logo" src="/capb-logo-current.png" alt="CAPTCHA Both logo">
+        <p class="hero__eyebrow">DEVELOPER PORTAL</p>
+        <h1>Create your CAPTCHA Both account</h1>
+        <p>Make API keys for websites you control, set daily usage limits, and revoke a key whenever you need to.</p>
+        <p class="signup-note">Choose a strong password you do not use elsewhere. No email is requested, so there is no password-reset option.</p>
+        <nav class="signup-footer" aria-label="Page links"><a href="/login">Already have an account? Sign in</a><a href="/">Main page</a><a href="/legal.html#privacy">Privacy</a></nav>
+      </section>
+      <form id="signupForm" class="signup-card">
+        <h2>Set up your account</h2>
+        <label>Username<input name="username" required minlength="3" maxlength="24" autocomplete="username" pattern="[A-Za-z0-9_-]{3,24}" placeholder="3–24 letters, numbers, _ or -"></label>
+        <label>Password<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters"></label>
+        <p class="signup-note">Your password is protected with a salted hash, not saved as readable text.</p>
+        <button id="createAccount" type="submit">Create account</button>
+        <p id="signupStatus" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+  </div>
+  <script>
+    const form=document.getElementById('signupForm');
+    const button=document.getElementById('createAccount');
+    const status=document.getElementById('signupStatus');
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();button.disabled=true;status.textContent='Creating your account…';
+      try{
+        if(!window.grecaptcha?.enterprise)throw new Error('The anti-bot check did not load. Check your connection and try again.');
+        const values=Object.fromEntries(new FormData(form));
+        values.recaptchaToken=await new Promise((resolve,reject)=>grecaptcha.enterprise.ready(async()=>{try{resolve(await grecaptcha.enterprise.execute('6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX',{action:'capb_account_register'}));}catch(error){reject(error);}}));
+        const response=await fetch('/api/account/register',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+        const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`Could not create account (${response.status}).`);
+        status.textContent='Account created. Opening your API workspace…';window.location.assign('/api');
+      }catch(error){status.textContent=error.message;button.disabled=false;}
+    });
+  </script>
+</body>
+</html>

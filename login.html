@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://capb.pages.dev/login">
+  <meta name="description" content="Sign in to your CAPTCHA Both developer account to manage API keys.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/New-CAPB-LOGO-CHANGED-cropped.ico" sizes="any">
+  <link rel="stylesheet" href="/functions/styles.css">
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX"></script>
+  <script src="/site-settings.js" defer></script>
+  <title>Sign In | CAPTCHA Both</title>
+  <style>
+    .login-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.85fr);align-items:center;gap:clamp(22px,5vw,54px);width:min(100%,1000px);margin:0 auto}
+    .login-copy{padding:clamp(8px,2vw,24px)}.login-copy h1{margin:0;font-size:clamp(2rem,5vw,3.4rem);line-height:1.08}.login-copy p{max-width:48ch;color:#bdcde0}
+    .login-card{display:grid;gap:17px;padding:clamp(22px,4vw,36px);border:1px solid rgba(120,240,255,.24);border-radius:24px;background:linear-gradient(150deg,rgba(17,36,59,.96),rgba(7,15,28,.98));box-shadow:0 26px 70px #0006}
+    .login-card h2{margin:0;font-size:1.5rem}.login-card label{display:grid;gap:7px;font-weight:650}.login-card input{width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;border:1px solid #405977;border-radius:11px;background:#071321;color:#f4f8ff;font:inherit}
+    .login-card input:focus{outline:2px solid #38bdf8;outline-offset:2px}.login-card button{min-height:48px;padding:12px 18px;border:0;border-radius:11px;background:linear-gradient(110deg,#38bdf8,#67e8f9);color:#062033;font:inherit;font-weight:750;cursor:pointer}.login-card button:disabled{opacity:.65;cursor:wait}
+    .login-note{margin:0;color:#a8b9ce;font-size:.9rem}#loginStatus{min-height:1.5em;margin:0;color:#b8c8dc}.login-footer{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px}.login-footer a{color:#7dd3fc}
+    @media(max-width:720px){.login-layout{grid-template-columns:1fr}.login-copy{padding:0}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="login-layout">
+      <section class="login-copy">
+        <img class="brand-logo" src="/capb-logo-current.png" alt="CAPTCHA Both logo">
+        <p class="hero__eyebrow">DEVELOPER PORTAL</p>
+        <h1>Welcome back</h1>
+        <p>Sign in to view your API keys, check usage, and manage verification settings.</p>
+        <p class="login-note">Your account uses a username and password. Keep your API keys on your server and never share them publicly.</p>
+        <nav class="login-footer" aria-label="Page links"><a href="/signup">Create an account</a><a href="/">Main page</a><a href="/legal.html#privacy">Privacy</a></nav>
+      </section>
+      <form id="loginForm" class="login-card">
+        <h2>Sign in</h2>
+        <label>Username<input name="username" required maxlength="24" autocomplete="username" placeholder="Enter your username"></label>
+        <label>Password<input name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="Enter your password"></label>
+        <button id="signInButton" type="submit">Sign in securely</button>
+        <p id="loginStatus" role="status" aria-live="polite">Protected with an invisible anti-bot check.</p>
+      </form>
+    </main>
+  </div>
+  <script>
+    const form=document.getElementById('loginForm');
+    const button=document.getElementById('signInButton');
+    const status=document.getElementById('loginStatus');
+    fetch('/api/account/me',{credentials:'same-origin'}).then(response=>{if(response.ok)window.location.replace('/api');});
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();button.disabled=true;status.textContent='Signing in…';
+      try{
+        if(!window.grecaptcha?.enterprise)throw new Error('The anti-bot check did not load. Check your connection and try again.');
+        const values=Object.fromEntries(new FormData(form));
+        values.recaptchaToken=await new Promise((resolve,reject)=>grecaptcha.enterprise.ready(async()=>{try{resolve(await grecaptcha.enterprise.execute('6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX',{action:'capb_account_login'}));}catch(error){reject(error);}}));
+        const response=await fetch('/api/account/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+        const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`Sign-in failed (${response.status}).`);
+        status.textContent='Signed in. Opening your API workspace…';window.location.assign('/api');
+      }catch(error){status.textContent=error.message;button.disabled=false;}
+    });
+  </script>
+</body>
+</html>

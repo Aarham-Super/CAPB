@@ -3,41 +3,146 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    if (/\/{2,}/.test(location.pathname)) {
+      history.replaceState(null, '', location.pathname.replace(/\/{2,}/g, '/') + location.search + location.hash);
+    }
+  </script>
   <meta name="google-site-verification" content="TSkqSto0ngoAHLoH8UAS4XFuT3TSvKH3284dO1LXNNM" />
   <meta name="google-adsense-account" content="ca-pub-5995683832318241">
-
-  <!-- Meta description for Google -->
-  <meta name="description" content="CAPTCHA Both — Combined CAPTCHA portfolio using Google reCAPTCHA & Cloudflare Turnstile.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5995683832318241" crossorigin="anonymous"></script>
+  <link rel="canonical" href="https://capb.pages.dev/">
+  <link rel="icon" href="/New-CAPB-LOGO-CHANGED-cropped.ico" sizes="any">
+  <link rel="apple-touch-icon" href="capb-logo-current.png">
+  <meta property="og:title" content="CAPTCHA Both | Cloudflare Pages CAPTCHA Portfolio">
+  <meta property="og:description" content="CAPTCHA Both is Aarham's Cloudflare Pages portfolio, with interactive Google reCAPTCHA Enterprise and Cloudflare Turnstile demos.">
+  <meta property="og:url" content="https://capb.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://capb.pages.dev/capb-logo-current.png">
+  <meta property="og:image:alt" content="CAPTCHA Both logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CAPTCHA Both | Cloudflare Pages CAPTCHA Portfolio">
+  <meta name="twitter:description" content="CAPTCHA Both is Aarham's Cloudflare Pages portfolio, with interactive Google reCAPTCHA Enterprise and Cloudflare Turnstile demos.">
+  <meta name="twitter:image" content="https://capb.pages.dev/capb-logo-current.png">
+  <meta name="description" content="CAPTCHA Both is Aarham's Cloudflare Pages portfolio, with interactive Google reCAPTCHA Enterprise and Cloudflare Turnstile demos.">
 
   <!-- Ensure Google indexes the page -->
   <meta name="robots" content="index, follow">
 
-  <!-- Your site title -->
-  <title>CAPTCHA Both</title>
+  <title>CAPTCHA Both | Cloudflare Pages CAPTCHA Portfolio</title>
 
-  <!-- Structured data to tell Google the site name & publisher -->
+  <!-- Structured data to tell Google the site identity -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "CAPTCHA Both",
-    "url": "https://capb.pages.dev",
-    "description": "CAPTCHA Both — Combined CAPTCHA portfolio using Google reCAPTCHA & Cloudflare Turnstile.",
-    "publisher": {
-      "@type": "Organization",
-      "name": "CAPTCHA Both",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://capb.pages.dev/path-to-your-logo.png"
-      }
+    "name": "CAPTCHA Both by Aarham - Made By Aarham",
+    "alternateName": "CAPB",
+    "url": "https://capb.pages.dev/",
+    "author": {
+      "@type": "Person",
+      "name": "Aarham",
+      "url": "https://github.com/Aarham-Super"
     }
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CAPTCHA Both",
+    "alternateName": "CAPB",
+    "url": "https://capb.pages.dev",
+    "applicationCategory": "SecurityApplication",
+    "description": "An interactive verification portfolio demonstrating Google reCAPTCHA Enterprise and Cloudflare Turnstile, created by Aarham.",
+    "author": {
+      "@type": "Person",
+      "name": "Aarham",
+      "alternateName": "Aarham-Super",
+      "url": "https://github.com/Aarham-Super"
+    },
+    "creator": {
+      "@type": "Person",
+      "name": "Aarham",
+      "alternateName": "Aarham-Super",
+      "sameAs": "https://github.com/Aarham-Super"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Aarham",
+    "sameAs": [
+      "https://github.com/Aarham-Super"
+    ],
+    "jobTitle": "Web Developer",
+    "url": "https://capb.pages.dev"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What does CAPTCHA Both showcase?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CAPTCHA Both is Aarham's web engineering portfolio. This project demonstrates a verification flow using Google reCAPTCHA Enterprise and Cloudflare Turnstile; it is not an official product from either provider."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens when I select Verify?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The browser requests a reCAPTCHA score token and uses the Turnstile token, then sends both to a Cloudflare Pages Function for server-side checks."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why didn't Turnstile show me a checkbox?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Turnstile can complete without a visible challenge or ask for an interaction, depending on its assessment. A checkbox is not expected on every visit."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does the 0.5 score threshold mean?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "This demo uses 0.5 as its minimum reCAPTCHA score and also requires a successful Turnstile check. A score is one risk signal, not a guarantee about a person."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where can I see the other projects?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Explore HoverShield, Edge Guard, and Session Audit using the project links on the homepage."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Who processes verification data?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CAPB sends verification tokens to Google and Cloudflare so their services can assess requests. Read the linked privacy information and each provider's policies for details about their processing."
+        }
+      }
+    ]
+  }
+  </script>
 
-  <link rel="stylesheet" href="functions/styles.css">
+  <link rel="stylesheet" href="/functions/styles.css">
+  <script src="/site-settings.js" defer></script>
 
-  <!-- Google reCAPTCHA v3 -->
-  <script src="https://www.google.com/recaptcha/api.js?render=6LeRLJ8sAAAAAA6jkHFY29brzKRXYFgcIZKvDVpL"></script>
+  <!-- Google reCAPTCHA Enterprise -->
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX"></script>
 
   <!-- Cloudflare Turnstile -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -46,13 +151,17 @@
   <div class="app-shell">
     <header class="hero">
       <div>
-        <p class="hero__eyebrow">AARHAM'S DEV WORK</p>
-        <h1>CAPTCHA Both · Web Engineer Portfolio</h1>
-        <p class="hero__subhead">
-          I design verification experiences and full-stack micro-interactions for Cloudflare Pages deployments. This project merges Google reCAPTCHA, Turnstile, and my backend worker to demonstrate deliberate control over security, UX, and deployment automation.
+        <img class="brand-logo" src="capb-logo-current.png" alt="CAPTCHA Both logo">
+        <p class="hero__eyebrow">AARHAM | WEB ENGINEERING</p>
+        <h1 id="siteHeadline">CAPTCHA Both - Professional Web Portfolio</h1>
+        <p class="hero__subhead" id="siteIntro">
+          <strong>CAPTCHA Both</strong> is a <strong>Cloudflare Pages portfolio</strong> by <strong>Aarham</strong>. It demonstrates Google reCAPTCHA Enterprise scoring and Cloudflare Turnstile in a two-provider verification flow.
         </p>
         <p class="hero__body">
-          Skills: TypeScript/JavaScript · Serverless Workers · Front-end design · Cloudflare Pages · API orchestration.
+          Skills: TypeScript/JavaScript - Serverless Workers - Front-end design - Cloudflare Pages - API orchestration - security documentation.
+        </p>
+        <p class="hero__body">
+          Built by Aarham, GitHub: <a href="https://github.com/Aarham-Super" target="_blank" rel="noreferrer noopener">Aarham-Super</a>.
         </p>
       </div>
       <div class="hero__cta">
@@ -62,27 +171,76 @@
       </div>
     </header>
 
-    <section class="portfolio">
+    <section class="portfolio" aria-labelledby="spotlights">
+      <h2 id="spotlights" class="visually-hidden">Project spotlights</h2>
       <article class="portfolio__card">
-        <h2>Project Spotlight · HoverShield</h2>
-        <p>
-          Designed a dual CAPTCHA stack to prove mastery over asynchronous widget loading and token coordination. The worker posts tokens to Google and Cloudflare, then surfaces a graded verification badge.
+        <h2 id="project1Title">Project Spotlight - HoverShield</h2>
+        <p id="project1Description">
+          Try the live two-provider challenge: collect a Turnstile token, request a reCAPTCHA Enterprise score, and send both to the CAPB verification function.
         </p>
-        <a class="portfolio__link" href="https://hovershield.capb.is-a.dev" target="_blank" rel="noreferrer noopener">hovershield.capb.is-a.dev</a>
+        <a class="portfolio__link" href="https://capb.pages.dev/HoverShield/" target="_blank" rel="noreferrer noopener">capb.pages.dev/HoverShield/</a>
       </article>
       <article class="portfolio__card">
-        <h2>Project Spotlight · Edge Guard</h2>
-        <p>
-          Crafted the worker response handler that evaluates both tokens, surfaces UI status, and feeds a simple analytics event to a secured log (no PII). Demonstrates structured error handling and user feedback.
+        <h2 id="project2Title">Project Spotlight - Edge Guard</h2>
+        <p id="project2Description">
+          Inspect the real Pages Function that checks provider tokens. Its spotlight includes a live health check confirming that requests missing required tokens are rejected.
         </p>
-        <a class="portfolio__link" href="https://edgeguard.capb.is-a.dev" target="_blank" rel="noreferrer noopener">edgeguard.capb.is-a.dev</a>
+        <a class="portfolio__link" href="https://capb.pages.dev/EdgeGuard/" target="_blank" rel="noreferrer noopener">capb.pages.dev/EdgeGuard/</a>
       </article>
       <article class="portfolio__card">
-        <h2>Project Spotlight · Session Audit</h2>
-        <p>
-          Built a static marketing-and-support page for the CAPB service that also explains the security model. Governance-focused copy shows how I document third-party terms, privacy, and compliance in real deployments.
+        <h2 id="project3Title">Project Spotlight - Session Audit</h2>
+        <p id="project3Description">
+          Read the verification flow and privacy notes, then check whether this browser has an active CAPB account session using a read-only API request.
         </p>
-        <a class="portfolio__link" href="https://sessionaudit.capb.is-a.dev" target="_blank" rel="noreferrer noopener">sessionaudit.capb.is-a.dev</a>
+        <a class="portfolio__link" href="https://capb.pages.dev/SessionAudit/" target="_blank" rel="noreferrer noopener">capb.pages.dev/SessionAudit/</a>
+      </article>
+    </section>
+
+    <section class="portfolio" aria-labelledby="seo-snapshot">
+      <h2 id="seo-snapshot" class="visually-hidden">Quick answers and internal links</h2>
+      <article class="portfolio__card">
+        <h2>Quick Answer</h2>
+        <p>
+          <strong>CAPTCHA Both</strong> is a <strong>Cloudflare Pages portfolio</strong> that demonstrates Google reCAPTCHA Enterprise and Cloudflare Turnstile with server-side token checks.
+        </p>
+        <ul>
+          <li>Interactive CAPTCHA verification demo</li>
+          <li>Server-side provider token checks</li>
+          <li>Project spotlights for HoverShield, EdgeGuard, and SessionAudit</li>
+        </ul>
+      </article>
+      <article class="portfolio__card">
+        <h2>Helpful Internal Links</h2>
+        <ul>
+          <li><a class="portfolio__link" href="sitemap.html">Open the HTML sitemap</a></li>
+          <li><a class="portfolio__link" href="legal.html">Read the legal page</a></li>
+          <li><a class="portfolio__link" href="api.html">Read the CAPB API preview guide</a></li>
+          <li><a class="portfolio__link" href="HoverShield/">Visit HoverShield</a></li>
+          <li><a class="portfolio__link" href="EdgeGuard/">Visit EdgeGuard</a></li>
+          <li><a class="portfolio__link" href="SessionAudit/">Visit SessionAudit</a></li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="portfolio" aria-labelledby="about-aarham">
+      <h2 id="about-aarham" class="visually-hidden">About Aarham and the portfolio</h2>
+      <article class="portfolio__card">
+        <h2>About Aarham</h2>
+        <p>
+          Aarham is a web developer focused on clean interfaces, secure interactions, and clear documentation. This portfolio exists to show a practical mix of front-end design, edge-side logic, and written project notes that explain how each part of the site works.
+        </p>
+        <p>
+          The goal is to keep the experience useful to visitors while also giving search engines enough original, human-written content to understand what the site offers.
+        </p>
+      </article>
+      <article class="portfolio__card">
+        <h2>Why This Site Exists</h2>
+        <p>
+          CAPTCHA Both is not just a demo page. It is a published portfolio built around real project notes, legal pages, and case-study style writeups so the content is original, specific, and useful.
+        </p>
+        <p>
+          You will find a long-form introduction, project summaries, legal disclosures, FAQs, and direct links to the project pages. That structure helps real users and also gives search engines a clearer picture of what the site offers.
+        </p>
       </article>
     </section>
 
@@ -91,7 +249,7 @@
         <div class="card__badge">Cloudflare Turnstile</div>
         <h2>Interactive Challenge</h2>
         <p class="card__desc">
-          Refresh to generate a new Turnstile session and witness how the widget honors the dark theme that matches the portfolio.
+          Turnstile checks quietly in the background for most visitors. If it needs another check, it can show an interactive checkbox. The widget is set to appear only when interaction is needed.
         </p>
         <div id="turnstile-target" class="turnstile-placeholder"></div>
         <p class="card__status">
@@ -100,10 +258,10 @@
       </article>
 
       <article class="captcha-card card--recaptcha">
-        <div class="card__badge">Google reCAPTCHA v3</div>
+          <div class="card__badge">Google reCAPTCHA Enterprise</div>
         <h2>Invisible Score</h2>
         <p class="card__desc">
-          Executing reCAPTCHA v3 silently provides a score for comparison against Cloudflare’s verdict, which I log in the worker for debugging.
+          Google reCAPTCHA Enterprise provides a score token. The CAPB worker checks its assessment alongside Turnstile's response; no analytics log is claimed here.
         </p>
         <div class="recaptcha-pulse" aria-hidden="true"></div>
         <p class="card__status">
@@ -131,6 +289,23 @@
       </p>
     </section>
 
+    <section class="faq" aria-labelledby="faq-title">
+      <div class="faq-heading">
+        <p class="faq-kicker">CAPB · Help desk</p>
+        <h2 id="faq-title">A few things worth knowing.</h2>
+        <p class="faq-intro">Straight answers about the demo, its checks, and what happens to verification data.</p>
+        <a class="faq-policy-link" href="/legal.html#privacy">Read the privacy details <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="faq-list">
+        <article class="faq-card"><p class="faq-label">THE PROJECT</p><h3>What does CAPTCHA Both showcase?</h3><p>It’s Aarham’s web engineering portfolio, with a demo that pairs Google reCAPTCHA Enterprise scoring and Cloudflare Turnstile. It’s an independent project, not an official Google or Cloudflare product.</p></article>
+        <article class="faq-card"><p class="faq-label">THE FLOW</p><h3>What happens when I select Verify?</h3><p>The browser requests a reCAPTCHA score token and uses the Turnstile token. Both go to a Cloudflare Pages Function, where the provider responses are checked.</p></article>
+        <article class="faq-card"><p class="faq-label">TURNSTILE</p><h3>Why didn’t I see a checkbox?</h3><p>Turnstile may complete without a visible challenge, or ask you to interact. A checkbox is not shown on every visit; “Captured” means the page received a token.</p></article>
+        <article class="faq-card"><p class="faq-label">SCORE GUIDE</p><h3>What does the 0.5 threshold mean?</h3><p>This demo accepts reCAPTCHA scores of 0.5 or higher, and still requires Turnstile to pass. A score is a risk signal—not proof of someone’s identity.</p></article>
+        <article class="faq-card"><p class="faq-label">MORE TO EXPLORE</p><h3>Where are the project spotlights?</h3><p>See <a href="/HoverShield/">HoverShield</a> for the challenge UI, <a href="/EdgeGuard/">Edge Guard</a> for server-side handling, and <a href="/SessionAudit/">Session Audit</a> for security notes.</p></article>
+        <article class="faq-card"><p class="faq-label">DATA &amp; PROVIDERS</p><h3>Who processes verification data?</h3><p>Verification tokens are sent to Google and Cloudflare for assessment. Review <a href="/legal.html#privacy">CAPB’s privacy details</a> and each provider’s policy for information about their processing.</p></article>
+      </div>
+    </section>
+
     <section class="cookie-banner" id="cookieBanner">
       <div class="cookie-content">
         <p>
@@ -145,19 +320,27 @@
     </section>
 
     <footer class="footer">
+      <img class="footer-logo" src="capb-logo-current.png" alt="CAPTCHA Both logo">
       <span>Made By Aarham</span>
       <span>CAPTCHA Both</span>
       <span>Copyright 2026 ©</span>
+      <a href="sitemap.html">Sitemap</a>
       <a href="legal.html#terms">Terms of Conditions</a>
       <a href="legal.html#privacy">Privacy Policy</a>
     </footer>
+
+    <div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px; margin: 24px auto;">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+        <img alt="CAPTCHA Both" src="https://ph-files.imgix.net/12f10016-b71a-4e89-aec6-7996b1220605.png?auto=format&amp;fit=crop&amp;w=80&amp;h=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;">
+        <div style="flex: 1 1 0%; min-width: 0px;">
+          <h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">CAPTCHA Both</h3>
+          <p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">CAPB: The power of reCAPTCHA &amp; Turnstile in one bot</p>
+        </div>
+      </div>
+      <a href="https://www.producthunt.com/products/captcha-both?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a>
+    </div>
   </div>
 
-  <script type="text/javascript">
-    var infolinks_pid = 3444647;
-    var infolinks_wsid = 0;
-  </script>
-  <script type="text/javascript" src="http://resources.infolinks.com/js/infolinks_main.js"></script>
   <script>
     const refreshBtn = document.getElementById('refreshBtn');
     const verifyBtn = document.getElementById('verifyBtn');
@@ -186,12 +369,13 @@
 
       turnstileWidgetId = window.turnstile.render('#turnstile-target', {
         sitekey: '0x4AAAAAACyY1984PF9y__1x',
-        callback: 'handleTurnstileSuccess',
+        callback: window.handleTurnstileSuccess,
         'error-callback': () => {
           turnstileStatus.textContent = 'Error';
           statusUpdate('Turnstile widget failed to load.', 'error');
         },
-        theme: 'dark'
+        theme: 'dark',
+        appearance: 'interaction-only'
       });
     }
 
@@ -216,10 +400,10 @@
       }
 
       statusUpdate('Gathering Google reCAPTCHA score...', 'info');
-      grecaptcha.ready(async () => {
+      grecaptcha.enterprise.ready(async () => {
         try {
-          const googleToken = await grecaptcha.execute('6LeRLJ8sAAAAAA6jkHFY29brzKRXYFgcIZKvDVpL', { action: 'submit' });
-          const response = await fetch('/verify', {
+          const googleToken = await grecaptcha.enterprise.execute('6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX', { action: 'submit' });
+          const response = await fetch('/api/edgeguard/verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ googleToken, turnstileToken })

@@ -1,54 +1,156 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>HoverShield · CAPB Frontend</title>
-
+  <title>HoverShield | CAPB Frontend</title>
   <meta name="description" content="HoverShield is the CAPB frontend system that handles CAPTCHA rendering and token collection from multiple providers.">
-
+  <link rel="canonical" href="https://capb.pages.dev/HoverShield/">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="/functions/styles.css">
+  <script src="/site-settings.js" defer></script>
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
-
-<body>
-
+<body class="project-page">
   <div class="app-shell">
-
     <header class="hero">
-      <p class="hero__eyebrow">CAPB FRONTEND LAYER</p>
-      <h1>HoverShield</h1>
-      <p class="hero__subhead">
-        HoverShield is the user interaction layer of CAPB, responsible for rendering CAPTCHA systems and collecting verification tokens.
-      </p>
+      <div>
+        <img class="brand-logo" src="logo.png" alt="HoverShield logo">
+        <p class="hero__eyebrow">CAPB FRONTEND LAYER</p>
+        <h1>HoverShield</h1>
+        <p class="hero__subhead">HoverShield is the user interaction layer of CAPB, responsible for rendering CAPTCHA systems and collecting verification tokens.</p>
+      </div>
+      <div class="hero__cta">
+        <a class="hero__button" href="/">Go to Main Page</a>
+        <a class="primary-button" href="/legal.html">Read Legal</a>
+      </div>
     </header>
-
-    <section class="portfolio__card">
-      <h2>What It Does</h2>
-      <p>
-        HoverShield integrates Cloudflare Turnstile and Google reCAPTCHA v3 into a single interface.
-      </p>
+    <section class="portfolio__card project-intro">
+      <h2>Try the verification flow</h2>
+      <p>HoverShield now runs the same two-provider flow as the main CAPB demo: Turnstile supplies an interactive-or-silent token, while reCAPTCHA Enterprise produces a score token when you verify.</p>
+      <p>Tokens are sent to Edge Guard at <code>POST /api/edgeguard/verify</code>. The page only reports success when both provider checks pass and the reCAPTCHA score meets the configured 0.5 threshold.</p>
     </section>
-
+    <section class="card-grid" aria-label="Live verification demo">
+      <article class="captcha-card card--turnstile">
+        <div class="card__badge">Cloudflare Turnstile</div>
+        <h2>Human interaction check</h2>
+        <p class="card__desc">A visible challenge may appear when Turnstile decides interaction is needed.</p>
+        <div id="hover-turnstile" class="turnstile-placeholder"></div>
+        <p class="card__status">Token state: <span id="hover-token-state">Waiting for Turnstile</span></p>
+      </article>
+      <article class="captcha-card card--recaptcha">
+        <div class="card__badge">Google reCAPTCHA Enterprise</div>
+        <h2>Risk score</h2>
+        <p class="card__desc">A score is requested when you press verify; it is not displayed until the server responds.</p>
+        <div class="recaptcha-pulse" aria-hidden="true"></div>
+        <p class="card__status">Score: <span id="hover-score">Not requested</span></p>
+      </article>
+    </section>
+    <div class="status-panel" id="hover-status" data-state="neutral" role="status" aria-live="polite">Loading verification widget…</div>
+    <div class="hero__cta project-actions">
+      <button class="hero__button" id="hover-refresh" type="button">Reset challenge</button>
+      <button class="primary-button" id="hover-verify" type="button" disabled>Verify with both providers</button>
+    </div>
     <section class="portfolio__card">
-      <h2>Interaction Flow</h2>
+      <h2>What this demo demonstrates</h2>
       <ul>
-        <li>User loads page</li>
-        <li>Turnstile widget is rendered</li>
-        <li>reCAPTCHA v3 runs silently</li>
-        <li>Tokens are stored temporarily</li>
-        <li>Data is sent to EdgeGuard</li>
+        <li>Turnstile callback, expiry, and reset handling</li>
+        <li>Action-scoped reCAPTCHA Enterprise token generation</li>
+        <li>Server-side assessment through the CAPB Pages Function</li>
+        <li>Separate user feedback for a pass, failed check, or service error</li>
       </ul>
     </section>
-
-    <section class="portfolio__card">
-      <h2>Design Goal</h2>
-      <p>
-        HoverShield is designed to be invisible, fast, and frictionless while still producing strong security signals.
-      </p>
-    </section>
-
+    <footer class="footer">
+      <img class="footer-logo" src="/logo.png" alt="CAPTCHA Both logo">
+      <span>Made By Aarham</span>
+      <span>CAPTCHA Both</span>
+      <span>Copyright 2026 ©</span>
+      <a href="/">Main Page</a>
+      <a href="/sitemap.html">Sitemap</a>
+    </footer>
   </div>
-
+  <script>
+    (() => {
+      const siteKey = '0x4AAAAAACyY1984PF9y__1x';
+      const googleKey = '6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX';
+      const status = document.getElementById('hover-status');
+      const tokenState = document.getElementById('hover-token-state');
+      const scoreLabel = document.getElementById('hover-score');
+      const verifyButton = document.getElementById('hover-verify');
+      let token = '';
+      let widgetId = null;
+      const setStatus = (message, state = 'neutral') => {
+        status.textContent = message;
+        status.dataset.state = state;
+      };
+      const onSuccess = value => {
+        token = value;
+        tokenState.textContent = 'Captured';
+        verifyButton.disabled = false;
+        setStatus('Turnstile token captured. Ready to verify both providers.', 'success');
+      };
+      const mount = () => {
+        if (!window.turnstile) return setTimeout(mount, 150);
+        widgetId = window.turnstile.render('#hover-turnstile', {
+          sitekey: siteKey,
+          theme: 'dark',
+          appearance: 'interaction-only',
+          callback: onSuccess,
+          'expired-callback': () => {
+            token = '';
+            tokenState.textContent = 'Expired';
+            verifyButton.disabled = true;
+            setStatus('The Turnstile token expired. Reset the challenge and try again.', 'warn');
+          },
+          'error-callback': () => {
+            token = '';
+            tokenState.textContent = 'Unavailable';
+            verifyButton.disabled = true;
+            setStatus('Turnstile could not load. Check the connection and reset the challenge.', 'error');
+          }
+        });
+        setStatus('Turnstile loaded. It may pass silently or ask for an interaction.');
+      };
+      document.getElementById('hover-refresh').addEventListener('click', () => {
+        if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+        token = '';
+        tokenState.textContent = 'Waiting for Turnstile';
+        scoreLabel.textContent = 'Not requested';
+        verifyButton.disabled = true;
+        setStatus('Challenge reset. Complete any Turnstile prompt, then verify.');
+      });
+      verifyButton.addEventListener('click', async () => {
+        if (!token) return setStatus('Wait for Turnstile to provide a token first.', 'warn');
+        if (!window.grecaptcha?.enterprise) return setStatus('Google reCAPTCHA did not load. Try refreshing the page.', 'error');
+        verifyButton.disabled = true;
+        setStatus('Checking both providers…', 'info');
+        try {
+          await new Promise(resolve => grecaptcha.enterprise.ready(resolve));
+          const googleToken = await grecaptcha.enterprise.execute(googleKey, { action: 'submit' });
+          const response = await fetch('/api/edgeguard/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ googleToken, turnstileToken: token })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Verification service returned an error.');
+          const score = Number(result.google?.score);
+          scoreLabel.textContent = Number.isFinite(score) ? score.toFixed(2) : 'Unavailable';
+          if (result.google?.success && score >= 0.5 && result.turnstile?.success) {
+            setStatus('Both provider checks passed.', 'success');
+          } else {
+            setStatus('At least one provider check did not pass. Reset and try again.', 'warn');
+            verifyButton.disabled = false;
+          }
+        } catch (error) {
+          setStatus(error.message || 'Verification service could not be reached.', 'error');
+          verifyButton.disabled = false;
+        }
+      });
+      mount();
+    })();
+  </script>
 </body>
 </html>
