@@ -1,13 +1,19 @@
 # CAPB - Captcha Integration (v3)
 
-## 🚀 WE ARE LAUNCHING ON PRODUCT HUNT!
-We are officially launching **CAPB** on Product Hunt! Support an open-source project by clicking the "Notify Me" button below to get an alert when we go live.
-
-[<img src="https://producthunt.com" alt="CAPTCHA Both - CAPB: The power of reCAPTCHA & Turnstile in one bot | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" />](https://www.producthunt.com/products/captcha-both?embed=true&utm_source=embed&utm_medium=post_embed)
 
 ---
-
 **Description:** This is captcha-both maintainers. We are currently **gathering all the ingredients** to make this project work perfectly. Please be patient with us—it might take a couple of days, a couple of weeks, or maybe even a month to get everything ready. We don't have that many members yet, but we are working hard to cook up something great!
+
+
+## 😁LOOK AT OUR NEW FANDOM
+LOOK AT LEGEL.MD BEFORE YOU READ OR LOOK AT FANDOM.
+We Are Sill Working on Our Fandom Please Dont Think It Not Perfect Because We only Have One person Working on Fandom
+**CAPB FANDOM** 
+Our Owner Of CAPB "Aarham" Github Aarham-Super has Opened a **FANDOM** FOR CAPTCHA BOTH (CAPB)
+WE ARE STILL WORKING ON IT IF YOU WANT TO HELP PLEASE EDIT IT WITH TURE INFO NOT INFO YOU MADE UP HAS TO BE FROM WEBSITE OR WHAT YOU THINK IT IS.
+**LINK**
+https://capb.fandom.com/wiki/CAPB_Wiki
+
 
 ---
 
@@ -48,7 +54,13 @@ You are welcome to edit or create new files/folders:
 * `worker.js` — Backend/Cloudflare Workers.
 * `legal.html` — Your legal disclosures.
 
+
 ---
+## 🚀 Look At Our  Product Hunt!
+This Is our Product Hunt For Capb (Captcha Both) Please Look at it
+
+[<img src="https://producthunt.com" alt="CAPTCHA Both - CAPB: The power of reCAPTCHA & Turnstile in one bot | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" />](https://www.producthunt.com/products/captcha-both?embed=true&utm_source=embed&utm_medium=post_embed)
+
 
 ## 👥 Membership & Recommendations
 
@@ -65,6 +77,8 @@ To join the **captcha-both maintainers**, you must:
 3. **PIN IT:** You must **PIN the attachment** to your Pull Request. If it is not pinned, the PR will be **closed**.
 
 *Note: Membership is free! Expect a wait time of a few days to a month for a response.*
+
+Last Updated 10/12/2026 5:56 AEDT (GMT+11)
 
 ---
 
