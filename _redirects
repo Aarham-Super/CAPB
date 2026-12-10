@@ -1,3 +1,0 @@
-/admin /Admin/ 302
-/admin/ /Admin/ 302
-/admin/* /Admin/:splat 302
