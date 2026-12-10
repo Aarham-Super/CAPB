@@ -14,4 +14,4 @@ Under the following terms:
 • Attribution — You must give appropriate credit to Aarham, provide a link to the license and original project, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
 • ShareAlike — If you remix, transform, or build upon the material, you must distribute your contributions under the same license (CC BY-SA 4.0) as the original.
 • No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
-Full Legal Code: https://creativecommons.org/licenses/by-sa/4.0/legalcod
+Full Legal Code: https://creativecommons.org/licenses/by-sa/4.0/legalcode
