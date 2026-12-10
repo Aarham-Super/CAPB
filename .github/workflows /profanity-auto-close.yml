@@ -1,0 +1,123 @@
+name: Auto-Close & Review Bad Words
+
+on:
+  issues:
+    types: [opened, edited]
+  pull_request:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  moderate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install profanity filter
+        run: npm install bad-words
+
+      - name: Check for bad words with review option
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { Filter } = require('bad-words');
+            const filter = new Filter();
+
+            const isComment = context.eventName === 'issue_comment';
+            const issueOrPr = context.payload.issue || context.payload.pull_request;
+            const issueNumber = issueOrPr.number;
+            const labels = (issueOrPr.labels || []).map(l => l.name);
+
+            // 1. If you (owner/collaborator) comment "/approve", reopen and mark as reviewed
+            if (isComment) {
+              const commentBody = (context.payload.comment.body || '').trim();
+              const authorAssoc = context.payload.comment.author_association;
+              const isMaintainer = ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(authorAssoc);
+
+              if (isMaintainer && commentBody === '/approve') {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  labels: ['approved-safe']
+                });
+
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issueNumber,
+                    name: 'needs-review'
+                  });
+                } catch (e) {}
+
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  state: 'open'
+                });
+
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body: '✅ **Approved:** This thread has been reviewed and reopened.'
+                });
+                return;
+              }
+            }
+
+            // Skip checking if you already marked this thread as safe
+            if (labels.includes('approved-safe')) return;
+
+            const title = isComment ? '' : (issueOrPr.title || '');
+            const body = isComment ? (context.payload.comment.body || '') : (issueOrPr.body || '');
+            const fullText = `${title}\n${body}`;
+
+            if (filter.isProfane(fullText)) {
+              if (isComment) {
+                const user = context.payload.comment.user.login;
+
+                // Delete the flagged comment
+                await github.rest.issues.deleteComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: context.payload.comment.id
+                });
+
+                // Leave an unlocked notice so they can appeal
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body: `⚠️ @${user} Your comment was removed by our automatic word filter. If this was a mistake, please rephrase it or reply here to request a manual review.`
+                });
+              } else {
+                // Close & label for review, but KEEP UNLOCKED so they can explain
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  labels: ['needs-review']
+                });
+
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  body: '🚫 **Closed automatically:** Our filter flagged a word in this post. If this was a mistake (like a technical term or false alarm), reply below and a maintainer will review and reopen it.'
+                });
+
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                  state: 'closed',
+                  state_reason: 'not_planned'
+                });
+              }
+            }
