@@ -20,7 +20,8 @@ https://capb.fandom.com/wiki/CAPB_Wiki
 ## 🛑 IMPORTANT: READ LEGAL.MD
 Before interacting with this repository, opening a Pull Request, or applying for membership, you **must** read the [LEGAL.md](./LEGAL.md) file. 
 * **Public Data:** Any information you provide in a PR (Email, Phone, Name) will be **PUBLIC** for everyone to see.
-* **Agreement:** By submitting code or forms, you agree to our Terms of Use and Privacy Policy.
+  **Agreement:** By submitting code or forms, you agree to our Terms of Use and Privacy Policy.
+  **Be Kind** Dont say Bad or Swear Words if you do
 
 ---
 
