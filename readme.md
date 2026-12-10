@@ -10,7 +10,7 @@ LOOK AT LEGEL.MD BEFORE YOU READ OR LOOK AT FANDOM.
 We Are Sill Working on Our Fandom Please Dont Think It Not Perfect Because We only Have One person Working on Fandom
 **CAPB FANDOM** 
 Our Owner Of CAPB "Aarham" Github Aarham-Super has Opened a **FANDOM** FOR CAPTCHA BOTH (CAPB)
-WE ARE STILL WORKING ON IT IF YOU WANT TO HELP PLEASE EDIT IT WITH TURE INFO NOT INFO YOU MADE UP HAS TO BE FROM WEBSITE OR WHAT YOU THINK IT IS.
+WE ARE STILL WORKING ON IT IF YOU WANT TO HELP Please Edit It With True Info **NOT** Info You Made Up Has To Be From Capb (capb.pages.dev) or capb.is-cool.dev Thank you https://github.com/open-domains/register moved from github to a website, WEBSITE OR WHAT YOU THINK IT IS.
 **LINK**
 https://capb.fandom.com/wiki/CAPB_Wiki
 
