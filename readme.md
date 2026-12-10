@@ -126,5 +126,5 @@ _Last updated: 10 December 2026._
 ## 📜 License
 ## License
 
-Source Code: Licensed under the [GNU Affero General Public License v3.0](https://github.com/Aarham-Super/CAPB?tab=AGPL-3.0-1-ov-file) (AGPL-3.0).
+Source Code: Licensed under the [GNU Affero General Public License v3.0](https://github.com/Aarham-Super/CAPB/blob/main/LICENSE) (AGPL-3.0).
 • Website Content & Media: Licensed under the [Creative Commons Attribution-ShareAlike 4.0 International License](https://github.com/Aarham-Super/CAPB/blob/main/LICENSE-CONTENT.md) (CC BY-SA 4.0).
