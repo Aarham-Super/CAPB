@@ -2,8 +2,13 @@
 
 CAPB combines Google reCAPTCHA v3 with Cloudflare Turnstile in a verification demo and web project. The project is still being developed, and we welcome constructive contributions based on verifiable information.
 
----
 
+## CAPB SUBREDDIT  
+
+We Just Made A Subreddit about CAPB We made a Fando and than we remembed about Reddit and Sub Reddit Than We Made  The Link is
+**reddit.com/r/capb/** You can post about Capb it new Updates But Read The rules of the subreddit if anthor subreddit says it capb it not if we chage it we would of tell in the readme.
+
+---
 ## CAPB Fandom
 
 We are building the [CAPB Fandom wiki](https://capb.fandom.com/wiki/CAPB_Wiki). It is a work in progress maintained by a small team, so some pages may be incomplete. If you contribute, please use accurate information from the CAPB project and do not invent features or claims.
