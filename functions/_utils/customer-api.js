@@ -1,5 +1,6 @@
 const SESSION_COOKIE = 'capb_customer_session';
 const SESSION_SECONDS = 60 * 60 * 8;
+const COOKIE_WARNING_PREFIX = 'DONT_SHARE_THIS_COOKIE_VALUE_THIS_WILL_ALLOW_PEOPLE_TO_LOG_IN_TO_YOUR_ACCOUNT_WITHOUT_PASSWORD_OR_USERNAME__';
 const encoder = new TextEncoder();
 
 export function json(data, status = 200, headers = {}) {
@@ -50,7 +51,8 @@ export async function getAccountId(request, secret) {
   const cookie = request.headers.get('Cookie') || '';
   const match = cookie.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`));
   if (!match) return null;
-  const [payload, signature] = match[1].split('.');
+  const value = match[1].startsWith(COOKIE_WARNING_PREFIX) ? match[1].slice(COOKIE_WARNING_PREFIX.length) : match[1];
+  const [payload, signature] = value.split('.');
   if (!payload || !signature) return null;
   const expected = await sign(payload, secret);
   let difference = expected.length ^ signature.length;
@@ -64,7 +66,7 @@ export async function getAccountId(request, secret) {
 }
 
 export function sessionCookie(token) {
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
+  return `${SESSION_COOKIE}=${COOKIE_WARNING_PREFIX}${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
 }
 
 export const clearSessionCookie = `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;

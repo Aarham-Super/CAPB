@@ -1,5 +1,6 @@
 const COOKIE_NAME = 'capb_admin_session';
 const SESSION_SECONDS = 60 * 60 * 2;
+const COOKIE_WARNING_PREFIX = 'DONT_SHARE_THIS_COOKIE_VALUE_THIS_WILL_ALLOW_PEOPLE_TO_LOG_IN_TO_YOUR_ADMIN_PANEL_WITHOUT_PASSWORD_OR_USERNAME__';
 
 function toBase64Url(bytes) {
   let binary = '';
@@ -49,7 +50,8 @@ export async function hasAdminSession(request, secret) {
   const cookie = request.headers.get('Cookie') || '';
   const match = cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=([^;]+)`));
   if (!match) return false;
-  const [payload, signature] = match[1].split('.');
+  const value = match[1].startsWith(COOKIE_WARNING_PREFIX) ? match[1].slice(COOKIE_WARNING_PREFIX.length) : match[1];
+  const [payload, signature] = value.split('.');
   if (!payload || !signature || await sign(payload, secret) !== signature) return false;
   try {
     const session = JSON.parse(new TextDecoder().decode(fromBase64Url(payload)));
@@ -59,5 +61,5 @@ export async function hasAdminSession(request, secret) {
   }
 }
 
-export const sessionCookie = token => `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
+export const sessionCookie = token => `${COOKIE_NAME}=${COOKIE_WARNING_PREFIX}${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
 export const expiredSessionCookie = `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
