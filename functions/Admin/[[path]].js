@@ -8,9 +8,9 @@ export async function onRequest(context) {
   if (!isLoginPage && !isDashboard) return context.next();
   const signedIn = await hasAdminSession(context.request, context.env.ADMIN_SESSION_SECRET);
   if (isLoginPage && !signedIn) return context.next();
-  if (isLoginPage && signedIn) return Response.redirect(new URL('/Admin/dashboard.html', url), 302);
-  if (isDashboard && signedIn && url.pathname !== '/Admin/dashboard.html') {
-    return Response.redirect(new URL('/Admin/dashboard.html', url), 302);
+  if (isLoginPage && signedIn) return Response.redirect(new URL('/Admin/dashboard', url), 302);
+  if (isDashboard && signedIn && url.pathname !== '/Admin/dashboard') {
+    return Response.redirect(new URL('/Admin/dashboard', url), 302);
   }
 
   if (!signedIn) {
