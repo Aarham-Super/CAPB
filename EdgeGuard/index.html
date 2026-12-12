@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeGuard | CAPB Security Engine</title>
+  <meta name="description" content="EdgeGuard is the CAPB backend verification engine running on Cloudflare Workers, processing CAPTCHA tokens and returning unified security decisions.">
+  <link rel="canonical" href="https://capb.pages.dev/EdgeGuard/">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="/functions/styles.css">
+  <script src="/site-settings.js" defer></script>
+</head>
+<body class="project-page">
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <img class="brand-logo" src="logo.png" alt="EdgeGuard logo">
+        <p class="hero__eyebrow">CAPB EDGE SECURITY</p>
+        <h1>EdgeGuard</h1>
+        <p class="hero__subhead">EdgeGuard is the backend decision engine of CAPB, responsible for verifying CAPTCHA tokens and producing a unified trust result.</p>
+      </div>
+      <div class="hero__cta">
+        <a class="hero__button" href="/">Go to Main Page</a>
+        <a class="primary-button" href="/legal.html">Read Legal</a>
+      </div>
+    </header>
+    <section class="portfolio__card project-intro">
+      <h2>Try the live endpoint</h2>
+      <p>Edge Guard exposes the verification endpoint at <code>POST /api/edgeguard/verify</code>. It accepts reCAPTCHA Enterprise and Turnstile tokens, checks them server-side, and returns each provider's result.</p>
+      <p>This page sends an intentionally incomplete request. A healthy endpoint should reject it with HTTP 400 and “Missing tokens”—a safe way to confirm the route is running without submitting challenge tokens.</p>
+    </section>
+    <section class="portfolio__card" aria-labelledby="health-title">
+      <h2 id="health-title">Endpoint health check</h2>
+      <p>Press the button to check that <code>/api/edgeguard/verify</code> responds and enforces its required token fields.</p>
+      <div class="hero__cta project-actions">
+        <button class="primary-button" id="edge-health-check" type="button">Check endpoint</button>
+      </div>
+      <p class="status-panel" id="edge-health-status" data-state="neutral" role="status" aria-live="polite">Ready to check the CAPB verification function.</p>
+    </section>
+    <section class="portfolio__card">
+      <h2>What the endpoint checks</h2>
+      <ul>
+        <li>Requires both provider tokens in a JSON POST request</li>
+        <li>Validates the reCAPTCHA Enterprise assessment and expected action</li>
+        <li>Validates the Turnstile token with Cloudflare Siteverify</li>
+        <li>Returns provider results for the front end to evaluate</li>
+      </ul>
+    </section>
+    <section class="portfolio__card">
+      <h2>Try the full challenge</h2>
+      <p>To submit real tokens and see the complete user flow, open the <a href="/HoverShield/">HoverShield demo</a>. This health check does not run an assessment or create an analytics record.</p>
+    </section>
+    <footer class="footer">
+      <img class="footer-logo" src="/logo.png" alt="CAPTCHA Both logo">
+      <span>Made By Aarham</span>
+      <span>CAPTCHA Both</span>
+      <span>Copyright 2026 ©</span>
+      <a href="/">Main Page</a>
+      <a href="/sitemap.html">Sitemap</a>
+    </footer>
+  </div>
+  <script>
+    document.getElementById('edge-health-check').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const output = document.getElementById('edge-health-status');
+      button.disabled = true;
+      output.dataset.state = 'info';
+      output.textContent = 'Checking /api/edgeguard/verify…';
+      try {
+        const response = await fetch('/api/edgeguard/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+          cache: 'no-store'
+        });
+        const result = await response.json();
+        if (response.status === 400 && result.error === 'Missing tokens.') {
+          output.dataset.state = 'success';
+          output.textContent = 'Endpoint is online and correctly rejects requests without both tokens (HTTP 400).';
+        } else {
+          output.dataset.state = 'error';
+          output.textContent = `Endpoint responded with HTTP ${response.status}: ${result.error || 'unexpected response'}`;
+        }
+      } catch {
+        output.dataset.state = 'error';
+        output.textContent = 'Could not reach Edge Guard. Check the connection and try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
