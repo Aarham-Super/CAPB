@@ -38,6 +38,10 @@
         <p class="hero__subhead">Create and manage verification keys, check usage, and integrate the hosted challenge.</p>
       </div>
       <div class="hero__cta">
+        <div id="authPrompt" hidden style="display:none; flex-direction:row; flex-wrap:wrap; gap:10px;">
+          <a class="main-page-btn" href="/login" style="min-width:120px; min-height:46px; display:inline-flex; align-items:center; justify-content:center;">Log in</a>
+          <a class="hero__button" href="/signup" style="min-width:120px; min-height:46px; display:inline-flex; align-items:center; justify-content:center;">Sign up</a>
+        </div>
         <a class="main-page-btn" href="/">Main Page</a>
         <a class="hero__button" href="/sitemap.html">Sitemap</a>
       </div>
@@ -51,14 +55,6 @@
 
       <section class="portfolio__card" id="accountPanel">
         <p id="accountStatus" role="status" aria-live="polite">Checking account service…</p>
-        <div id="authPrompt" hidden style="display:none; gap:12px;">
-          <h2>Choose a page</h2>
-          <div class="hero__cta" style="flex-direction:row; flex-wrap:wrap; gap:14px;">
-            <a class="main-page-btn" href="/login" style="min-width:180px; min-height:56px; display:inline-flex; align-items:center; justify-content:center; font-size:1.1rem;">Log in</a>
-            <a class="hero__button" href="/signup" style="min-width:180px; min-height:56px; display:inline-flex; align-items:center; justify-content:center; font-size:1.1rem;">Sign up</a>
-          </div>
-        </div>
-
         <div id="keyManager" hidden style="display:none; gap:20px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <p id="signedInAs" style="margin:0;"></p>
