@@ -1,4 +1,5 @@
 import { expiredSessionCookie, hasAdminSession, isSameOrigin, json, makeSession, sessionCookie, verifyPassword } from '../../_utils/admin-auth.js';
+import { checkRateLimit, readJsonLimited } from '../../_utils/request-guard.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -9,10 +10,12 @@ export async function onRequest(context) {
   }
 
   if (request.method !== 'GET' && !isSameOrigin(request)) return json({ error: 'Request origin rejected.' }, 403);
+  const rate = await checkRateLimit(request, env, `admin:${route}`, route === 'login' ? 10 : 90, route === 'login' ? 900 : 60);
+  if (!rate.allowed) return json({ error: 'Too many requests. Wait a little and try again.' }, 429, { 'Retry-After': String(rate.retryAfter) });
 
   if (route === 'login' && request.method === 'POST') {
     let body;
-    try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+    try { body = await readJsonLimited(request); } catch (error) { return json({ error: error.message }, error.status || 400); }
     if (typeof body.username !== 'string' || body.username.length > 128 || typeof body.password !== 'string' || body.password.length > 256) {
       return json({ error: 'Username or password is incorrect.' }, 401);
     }
@@ -39,7 +42,7 @@ export async function onRequest(context) {
 
   if (route === 'content' && request.method === 'PUT') {
     let body;
-    try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+    try { body = await readJsonLimited(request); } catch (error) { return json({ error: error.message }, error.status || 400); }
     const current = await env.SITE_CONTENT.get('site-content-v1', 'json') || {};
     const limits = { banner: 300, headline: 15, intro: 500, project1Title: 120, project1Description: 500, project2Title: 120, project2Description: 500, project3Title: 120, project3Description: 500, seasonalMessage: 240 };
     const content = { ...current };

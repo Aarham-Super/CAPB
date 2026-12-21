@@ -1,15 +1,19 @@
 import { authorizedKey, createRecaptchaAssessment, digest, json, randomToken } from '../../_utils/customer-api.js';
+import { checkRateLimit, readJsonLimited } from '../../_utils/request-guard.js';
 
 const MAX_STATE_LENGTH = 200;
 
 async function readJson(request) {
-  try { return await request.json(); } catch { return null; }
+  try { return { body: await readJsonLimited(request, 24 * 1024) }; }
+  catch (error) { return { response: json({ error: error.message, code: error.status === 413 ? 'payload_too_large' : 'invalid_json' }, error.status || 400) }; }
 }
 
 async function createCheck(request, env) {
   const key = await authorizedKey(request, env);
   if (!key) return json({ error: 'A valid, active API key is required.' }, 401);
-  const body = await readJson(request);
+  const parsed = await readJson(request);
+  if (parsed.response) return parsed.response;
+  const body = parsed.body;
   if (!body || (body.state !== undefined && (typeof body.state !== 'string' || body.state.length > MAX_STATE_LENGTH))) {
     return json({ error: `Send JSON with an optional state value of at most ${MAX_STATE_LENGTH} characters.` }, 400);
   }
@@ -45,7 +49,9 @@ async function verifyProviders(body, env, request) {
 }
 
 async function verifyCheck(id, request, env) {
-  const body = await readJson(request);
+  const parsed = await readJson(request);
+  if (parsed.response) return parsed.response;
+  const body = parsed.body;
   if (!body || typeof body.googleToken !== 'string' || typeof body.turnstileToken !== 'string' || body.googleToken.length > 8192 || body.turnstileToken.length > 8192) {
     return json({ error: 'Both CAPTCHA response tokens are required.' }, 400);
   }
@@ -72,7 +78,9 @@ async function verifyCheck(id, request, env) {
 async function exchangeResult(request, env) {
   const key = await authorizedKey(request, env);
   if (!key) return json({ error: 'A valid, active API key is required.' }, 401);
-  const body = await readJson(request);
+  const parsed = await readJson(request);
+  if (parsed.response) return parsed.response;
+  const body = parsed.body;
   if (!body || typeof body.code !== 'string' || body.code.length > 100) return json({ error: 'A result code is required.' }, 400);
   const hash = await digest(body.code);
   const result = await env.CUSTOMER_DB.prepare(`SELECT c.id, c.state, c.status, c.failed_checks
@@ -90,6 +98,8 @@ export async function onRequest({ request, env, params }) {
   if (!env.CUSTOMER_DB) return json({ error: 'Customer database is not configured.' }, 503);
   const parts = (params.path || []).filter(Boolean);
   const route = parts.join('/');
+  const rate = await checkRateLimit(request, env, 'api-v1', 120, 60);
+  if (!rate.allowed) return json({ error: 'Too many requests. Wait a little and try again.' }, 429, { 'Retry-After': String(rate.retryAfter) });
   if (route === 'checks' && request.method === 'POST') return createCheck(request, env);
   if (route === 'results' && request.method === 'POST') return exchangeResult(request, env);
   if (parts[0] === 'session' && parts[1] && parts.length === 2 && request.method === 'GET') {

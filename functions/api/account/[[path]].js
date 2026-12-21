@@ -1,4 +1,5 @@
 import { clearSessionCookie, createRecaptchaAssessment, createSession, digest, getAccountId, hashPassword, hashSignupIp, json, randomToken, sameOrigin, sessionCookie, verifyPassword } from '../../_utils/customer-api.js';
+import { checkRateLimit, readJsonLimited } from '../../_utils/request-guard.js';
 
 function cookieResponse(accountId, secret) {
   return createSession(accountId, secret).then(token => json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) }));
@@ -34,6 +35,9 @@ export async function onRequest({ request, env, params }) {
   if (request.method !== 'GET' && !sameOrigin(request)) return json({ error: 'Request origin rejected.' }, 403);
   const parts = (params.path || []).filter(Boolean);
   const route = parts.join('/');
+  const authRoute = ['register', 'login', 'google/start', 'google/callback'].includes(route);
+  const rate = await checkRateLimit(request, env, `account:${route}`, authRoute ? 10 : 90, authRoute ? 900 : 60);
+  if (!rate.allowed) return json({ error: 'Too many requests. Wait a little and try again.' }, 429, { 'Retry-After': String(rate.retryAfter) });
 
   if (route === 'google/start' && request.method === 'GET') {
     if (!env.GOOGLE_CLIENT_ID) return json({ error: 'Google sign-in is not configured.' }, 503);
@@ -113,7 +117,7 @@ export async function onRequest({ request, env, params }) {
 
   if (route === 'register' && request.method === 'POST') {
     let body;
-    try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+    try { body = await readJsonLimited(request); } catch (error) { return json({ error: error.message, code: error.status === 413 ? 'payload_too_large' : 'invalid_json' }, error.status || 400); }
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
     if (!emailIsValid(email)) return json({ error: 'Enter a valid email address.' }, 400);
@@ -144,7 +148,7 @@ export async function onRequest({ request, env, params }) {
 
   if (route === 'login' && request.method === 'POST') {
     let body;
-    try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+    try { body = await readJsonLimited(request); } catch (error) { return json({ error: error.message, code: error.status === 413 ? 'payload_too_large' : 'invalid_json' }, error.status || 400); }
     let loginAssessment;
     try { loginAssessment = await createRecaptchaAssessment(body.recaptchaToken, 'capb_account_login', env, request); }
     catch { return json({ error: 'Could not reach the reCAPTCHA assessment service. Try again shortly.' }, 502); }
@@ -164,7 +168,7 @@ export async function onRequest({ request, env, params }) {
   if (!accountId) return json({ error: 'Sign in required.' }, 401);
   if (route === 'password' && request.method === 'POST') {
     let body;
-    try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+    try { body = await readJsonLimited(request); } catch (error) { return json({ error: error.message, code: error.status === 413 ? 'payload_too_large' : 'invalid_json' }, error.status || 400); }
     if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) return json({ error: 'Password must be 8–128 characters.' }, 400);
     const passwordData = await hashPassword(body.password);
     await env.CUSTOMER_DB.prepare('UPDATE customer_accounts SET password_salt = ?, password_hash = ?, password_set = 1 WHERE id = ?')
@@ -207,7 +211,7 @@ export async function onRequest({ request, env, params }) {
     const account = await env.CUSTOMER_DB.prepare('SELECT password_set FROM customer_accounts WHERE id = ?').bind(accountId).first();
     if (!account?.password_set) return json({ error: 'Set an account password before creating API keys.' }, 403);
     let body;
-    try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+    try { body = await readJsonLimited(request); } catch (error) { return json({ error: error.message, code: error.status === 413 ? 'payload_too_large' : 'invalid_json' }, error.status || 400); }
     const count = await env.CUSTOMER_DB.prepare('SELECT COUNT(*) AS total FROM api_keys WHERE account_id = ? AND revoked_at IS NULL').bind(accountId).first();
     if (count.total >= 5) return json({ error: 'Each account can have up to 5 active API keys.' }, 409);
     const originUrl = (() => { try { return new URL(body.siteOrigin); } catch { return null; } })();
