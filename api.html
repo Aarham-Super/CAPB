@@ -66,6 +66,20 @@
             <p id="signedInAs" style="margin:0;"></p>
             <button id="signOut" type="button">Sign out</button>
           </div>
+          <section aria-labelledby="accountOverviewTitle" style="display:grid; gap:16px; padding:clamp(18px,3vw,26px); border:1px solid #29415e; border-radius:18px; background:linear-gradient(145deg,#102137,#0b192a);">
+            <div><h2 id="accountOverviewTitle" style="margin:0 0 8px;">CAPB overview</h2><p style="margin:0; color:#b8c8dc;">CAPTCHA Both combines reCAPTCHA and Turnstile checks for websites you control. Review your account activity and explore the project below.</p></div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px;">
+              <div class="portfolio__card"><strong>Passed checks</strong><p id="statPassed" aria-live="polite">—</p></div>
+              <div class="portfolio__card"><strong>Failed checks</strong><p id="statFailed" aria-live="polite">—</p></div>
+              <div class="portfolio__card"><strong>Checks today</strong><p id="statToday" aria-live="polite">—</p></div>
+              <div class="portfolio__card"><strong>Active API keys</strong><p id="statKeys" aria-live="polite">—</p></div>
+            </div>
+            <p id="statProviders" style="margin:0; color:#b8c8dc;">Provider failure details loading…</p>
+            <p style="margin:0; color:#9fb2ca; font-size:.9rem;">A passed check means the configured providers accepted the tokens; it is not proof that someone is human. A failed check is a risk signal, not a definitive bot count.</p>
+            <nav class="hero__cta" aria-label="Explore CAPB" style="flex-direction:row; flex-wrap:wrap;">
+              <a class="main-page-btn" href="/">About CAPB</a><a class="hero__button" href="/HoverShield/">HoverShield</a><a class="hero__button" href="/EdgeGuard/">EdgeGuard</a><a class="hero__button" href="/SessionAudit/">SessionAudit</a>
+            </nav>
+          </section>
           <form id="keyForm" style="display:grid; gap:12px;">
             <h3>Create an API key</h3>
             <label>Key name <input name="label" required maxlength="60" placeholder="My website"></label>
@@ -199,6 +213,15 @@ if (result.status === 'passed' &amp;&amp; result.state === expectedState) {
       }
     }
 
+    async function loadStats() {
+      const stats = await api('stats');
+      document.getElementById('statPassed').textContent = stats.passed ?? 0;
+      document.getElementById('statFailed').textContent = stats.failed ?? 0;
+      document.getElementById('statToday').textContent = stats.checksToday ?? 0;
+      document.getElementById('statKeys').textContent = stats.activeKeys ?? 0;
+      document.getElementById('statProviders').textContent = `Failed provider checks: reCAPTCHA ${stats.recaptchaFailed ?? 0} · Turnstile ${stats.turnstileFailed ?? 0}. Total recorded checks: ${stats.total ?? 0}.`;
+    }
+
     async function showAccount() {
       const account = await api('me');
       authPrompt.hidden = true;
@@ -218,6 +241,7 @@ if (result.status === 'passed' &amp;&amp; result.state === expectedState) {
       document.getElementById('signedInAs').textContent = `Signed in as ${account.email || account.username}`;
       statusText.textContent = 'Manage your API keys and daily usage below.';
       await loadKeys();
+      await loadStats();
     }
 
     passwordSetup.addEventListener('submit', async event => {
@@ -263,6 +287,7 @@ if (result.status === 'passed' &amp;&amp; result.state === expectedState) {
         form.reset();
         form.elements.dailyLimit.value = '100';
         await loadKeys();
+        await loadStats();
       } catch (error) { statusText.textContent = error.message; }
     });
 

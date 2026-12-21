@@ -176,6 +176,19 @@ export async function onRequest({ request, env, params }) {
     return account ? json(account) : json({ error: 'Account not found.' }, 404);
   }
 
+  if (route === 'stats' && request.method === 'GET') {
+    const stats = await env.CUSTOMER_DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM api_checks c JOIN api_keys k ON k.id = c.api_key_id WHERE k.account_id = ?) AS total,
+      (SELECT COUNT(*) FROM api_checks c JOIN api_keys k ON k.id = c.api_key_id WHERE k.account_id = ? AND c.status = 'passed') AS passed,
+      (SELECT COUNT(*) FROM api_checks c JOIN api_keys k ON k.id = c.api_key_id WHERE k.account_id = ? AND c.status = 'failed') AS failed,
+      (SELECT COUNT(*) FROM api_checks c JOIN api_keys k ON k.id = c.api_key_id WHERE k.account_id = ? AND c.status = 'failed' AND instr(COALESCE(c.failed_checks, ''), 'recaptcha') > 0) AS recaptchaFailed,
+      (SELECT COUNT(*) FROM api_checks c JOIN api_keys k ON k.id = c.api_key_id WHERE k.account_id = ? AND c.status = 'failed' AND instr(COALESCE(c.failed_checks, ''), 'turnstile') > 0) AS turnstileFailed,
+      (SELECT COUNT(*) FROM api_keys WHERE account_id = ? AND revoked_at IS NULL) AS activeKeys,
+      (SELECT COUNT(*) FROM api_checks c JOIN api_keys k ON k.id = c.api_key_id WHERE k.account_id = ? AND c.created_at >= strftime('%Y-%m-%dT00:00:00Z','now')) AS checksToday`)
+      .bind(accountId, accountId, accountId, accountId, accountId, accountId, accountId).first();
+    return json(stats || { total: 0, passed: 0, failed: 0, recaptchaFailed: 0, turnstileFailed: 0, activeKeys: 0, checksToday: 0 });
+  }
+
   if (route === 'me' && request.method === 'DELETE') {
     await env.CUSTOMER_DB.prepare('DELETE FROM api_checks WHERE api_key_id IN (SELECT id FROM api_keys WHERE account_id = ?)').bind(accountId).run();
     await env.CUSTOMER_DB.prepare('DELETE FROM api_keys WHERE account_id = ?').bind(accountId).run();
