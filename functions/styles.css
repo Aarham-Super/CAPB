@@ -580,6 +580,39 @@ body::before {
   text-align: center;
 }
 
+.error-shell--403 {
+  position: relative;
+  isolation: isolate;
+}
+
+.error-shell--403::before {
+  content: "403 · FORBIDDEN";
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  border-radius: 999px;
+  background: rgba(127, 29, 29, 0.28);
+  color: #fecaca;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.error-shell--403 h1 {
+  margin: 0;
+  color: #fca5a5;
+  text-shadow: 0 0 32px rgba(248, 113, 113, 0.2);
+}
+
+.error-shell--403 .error-actions a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .error-shell h1 {
   font-size: clamp(3rem, 6vw, 4rem);
   letter-spacing: 0.2em;
