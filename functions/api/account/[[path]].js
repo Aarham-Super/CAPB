@@ -11,6 +11,19 @@ function safeCallback(value, origin) {
   } catch { return null; }
 }
 
+function requestCookie(request, name) {
+  const match = (request.headers.get('Cookie') || '').match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  return match?.[1] || '';
+}
+
+function emailIsValid(email) {
+  return typeof email === 'string' && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function googleRedirect(request, path) {
+  return new URL(path, new URL(request.url).origin).href;
+}
+
 export async function onRequest({ request, env, params }) {
   const missing = [];
   if (!env.CUSTOMER_DB) missing.push('CUSTOMER_DB');
@@ -22,12 +35,83 @@ export async function onRequest({ request, env, params }) {
   const parts = (params.path || []).filter(Boolean);
   const route = parts.join('/');
 
+  if (route === 'google/start' && request.method === 'GET') {
+    if (!env.GOOGLE_CLIENT_ID) return json({ error: 'Google sign-in is not configured.' }, 503);
+    const state = randomToken(24);
+    const redirectUri = googleRedirect(request, '/api/account/google/callback');
+    const authorization = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    authorization.search = new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      scope: 'openid email profile',
+      state,
+      prompt: 'select_account'
+    }).toString();
+    return new Response(null, { status: 302, headers: {
+      Location: authorization.href,
+      'Cache-Control': 'no-store',
+      'Set-Cookie': `capb_google_oauth_state=${state}; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=600`
+    } });
+  }
+
+  if (route === 'google/callback' && request.method === 'GET') {
+    const url = new URL(request.url);
+    const state = url.searchParams.get('state') || '';
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !state || state !== requestCookie(request, 'capb_google_oauth_state')) {
+      return Response.redirect(new URL('/login?google_error=1', url.origin), 303);
+    }
+    const redirectUri = googleRedirect(request, '/api/account/google/callback');
+    const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
+        code: url.searchParams.get('code') || '', grant_type: 'authorization_code', redirect_uri: redirectUri })
+    });
+    const tokenData = await tokenResponse.json().catch(() => ({}));
+    if (!tokenResponse.ok || typeof tokenData.id_token !== 'string') {
+      return Response.redirect(new URL('/login?google_error=1', url.origin), 303);
+    }
+    const verifyResponse = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokenData.id_token)}`);
+    const identity = await verifyResponse.json().catch(() => ({}));
+    const email = typeof identity.email === 'string' ? identity.email.trim().toLowerCase() : '';
+    if (!verifyResponse.ok || identity.aud !== env.GOOGLE_CLIENT_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(identity.iss) || identity.email_verified !== 'true' || !identity.sub || !emailIsValid(email)) {
+      return Response.redirect(new URL('/login?google_error=1', url.origin), 303);
+    }
+    const existing = await env.CUSTOMER_DB.prepare('SELECT id FROM customer_accounts WHERE google_sub = ? OR email = ?').bind(identity.sub, email).first();
+    let accountId = existing?.id;
+    if (accountId) {
+      await env.CUSTOMER_DB.prepare('UPDATE customer_accounts SET email = ?, google_sub = ? WHERE id = ?').bind(email, identity.sub, accountId).run();
+    } else {
+      const clientIp = request.headers.get('CF-Connecting-IP')?.trim();
+      if (!clientIp) return Response.redirect(new URL('/signup?google_error=1', url.origin), 303);
+      const signupIpHash = await hashSignupIp(clientIp, env.CUSTOMER_SESSION_SECRET || env.ADMIN_SESSION_SECRET);
+      const priorAccount = await env.CUSTOMER_DB.prepare('SELECT id FROM customer_accounts WHERE signup_ip_hash = ?').bind(signupIpHash).first();
+      if (priorAccount) return Response.redirect(new URL('/signup?google_error=ip', url.origin), 303);
+      accountId = randomToken(18);
+      const syntheticUsername = `google_${randomToken(10)}`;
+      const randomPassword = await hashPassword(randomToken(32));
+      try {
+        await env.CUSTOMER_DB.prepare('INSERT INTO customer_accounts (id, username, password_salt, password_hash, signup_ip_hash, email, google_sub, password_set) VALUES (?, ?, ?, ?, ?, ?, ?, 0)')
+          .bind(accountId, syntheticUsername, randomPassword.salt, randomPassword.hash, signupIpHash, email, identity.sub).run();
+      } catch (error) {
+        if (String(error).includes('signup_ip_hash')) return Response.redirect(new URL('/signup?google_error=ip', url.origin), 303);
+        throw error;
+      }
+    }
+    const token = await createSession(accountId, env.CUSTOMER_SESSION_SECRET || env.ADMIN_SESSION_SECRET);
+    const headers = new Headers({ Location: new URL('/api', url.origin).href, 'Cache-Control': 'no-store' });
+    headers.append('Set-Cookie', sessionCookie(token));
+    headers.append('Set-Cookie', 'capb_google_oauth_state=; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+    return new Response(null, { status: 303, headers });
+  }
+
   if (route === 'register' && request.method === 'POST') {
     let body;
     try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
-    const username = typeof body.username === 'string' ? body.username.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
-    if (!/^[A-Za-z0-9_-]{3,8}$/.test(username)) return json({ error: 'Username must be 3–8 letters, numbers, underscores, or hyphens.' }, 400);
+    if (!emailIsValid(email)) return json({ error: 'Enter a valid email address.' }, 400);
     if (password.length < 8 || password.length > 128) return json({ error: 'Password must be 8–128 characters.' }, 400);
     const clientIp = request.headers.get('CF-Connecting-IP')?.trim();
     if (!clientIp) return json({ error: 'Account creation requires a Cloudflare-verified client IP.' }, 403);
@@ -41,11 +125,13 @@ export async function onRequest({ request, env, params }) {
     const id = randomToken(18);
     const passwordData = await hashPassword(password);
     try {
-      await env.CUSTOMER_DB.prepare('INSERT INTO customer_accounts (id, username, password_salt, password_hash, signup_ip_hash) VALUES (?, ?, ?, ?, ?)')
-        .bind(id, username, passwordData.salt, passwordData.hash, signupIpHash).run();
+      const emailName = `email_${randomToken(10)}`;
+      await env.CUSTOMER_DB.prepare('INSERT INTO customer_accounts (id, username, password_salt, password_hash, signup_ip_hash, email, password_set) VALUES (?, ?, ?, ?, ?, ?, 1)')
+        .bind(id, emailName, passwordData.salt, passwordData.hash, signupIpHash, email).run();
     } catch (error) {
       if (String(error).includes('signup_ip_hash')) return json({ error: 'An account has already been created from this IP. Please sign in instead.' }, 409);
-      if (String(error).includes('UNIQUE')) return json({ error: 'That username is already in use.' }, 409);
+      if (String(error).includes('email')) return json({ error: 'That email is already registered. Please sign in instead.' }, 409);
+      if (String(error).includes('UNIQUE')) return json({ error: 'An account with those details already exists.' }, 409);
       throw error;
     }
     return cookieResponse(id, env.CUSTOMER_SESSION_SECRET || env.ADMIN_SESSION_SECRET);
@@ -58,9 +144,9 @@ export async function onRequest({ request, env, params }) {
     try { loginAssessment = await createRecaptchaAssessment(body.recaptchaToken, 'capb_account_login', env, request); }
     catch { return json({ error: 'Could not reach the reCAPTCHA assessment service. Try again shortly.' }, 502); }
     if (!loginAssessment.success) return json({ error: 'The sign-in anti-bot check failed. Refresh the page and try again.' }, 400);
-    const username = typeof body.username === 'string' ? body.username.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
-    const account = await env.CUSTOMER_DB.prepare('SELECT id, password_salt, password_hash FROM customer_accounts WHERE username = ?').bind(username).first();
+    const account = await env.CUSTOMER_DB.prepare('SELECT id, password_salt, password_hash FROM customer_accounts WHERE email = ? OR (email IS NULL AND username = ?)').bind(email, email).first();
     const passwordValid = password.length <= 128 && await verifyPassword(password, account?.password_salt || 'not-a-real-account-salt', account?.password_hash || '0'.repeat(64));
     const valid = Boolean(account && passwordValid);
     if (!valid) return json({ error: 'Username or password is incorrect.' }, 401);
@@ -71,8 +157,17 @@ export async function onRequest({ request, env, params }) {
 
   const accountId = await getAccountId(request, env.CUSTOMER_SESSION_SECRET || env.ADMIN_SESSION_SECRET);
   if (!accountId) return json({ error: 'Sign in required.' }, 401);
+  if (route === 'password' && request.method === 'POST') {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
+    if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) return json({ error: 'Password must be 8–128 characters.' }, 400);
+    const passwordData = await hashPassword(body.password);
+    await env.CUSTOMER_DB.prepare('UPDATE customer_accounts SET password_salt = ?, password_hash = ?, password_set = 1 WHERE id = ?')
+      .bind(passwordData.salt, passwordData.hash, accountId).run();
+    return json({ ok: true });
+  }
   if (route === 'me' && request.method === 'GET') {
-    const account = await env.CUSTOMER_DB.prepare('SELECT username, created_at FROM customer_accounts WHERE id = ?').bind(accountId).first();
+    const account = await env.CUSTOMER_DB.prepare('SELECT email, username, password_set, created_at FROM customer_accounts WHERE id = ?').bind(accountId).first();
     return account ? json(account) : json({ error: 'Account not found.' }, 404);
   }
 
@@ -91,6 +186,8 @@ export async function onRequest({ request, env, params }) {
   }
 
   if (route === 'keys' && request.method === 'POST') {
+    const account = await env.CUSTOMER_DB.prepare('SELECT password_set FROM customer_accounts WHERE id = ?').bind(accountId).first();
+    if (!account?.password_set) return json({ error: 'Set an account password before creating API keys.' }, 403);
     let body;
     try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
     const count = await env.CUSTOMER_DB.prepare('SELECT COUNT(*) AS total FROM api_keys WHERE account_id = ? AND revoked_at IS NULL').bind(accountId).first();

@@ -55,6 +55,12 @@
 
       <section class="portfolio__card" id="accountPanel">
         <p id="accountStatus" role="status" aria-live="polite">Checking account service…</p>
+        <form id="passwordSetup" hidden style="display:none; gap:12px; max-width:560px; padding:22px; border:1px solid #fbbf24; border-radius:16px; background:#422006; color:#fef3c7;">
+          <h2 style="margin:0;">Set a password to continue</h2>
+          <p style="margin:0;">Google signed you in. Create a password before making API keys.</p>
+          <label style="display:grid; gap:7px;">New password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters"></label>
+          <button type="submit">Save password</button>
+        </form>
         <div id="keyManager" hidden style="display:none; gap:20px;">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
             <p id="signedInAs" style="margin:0;"></p>
@@ -145,6 +151,7 @@ if (result.status === 'passed' &amp;&amp; result.state === expectedState) {
     const statusText = document.getElementById('accountStatus');
     const authPrompt = document.getElementById('authPrompt');
     const keyManager = document.getElementById('keyManager');
+    const passwordSetup = document.getElementById('passwordSetup');
     const keyList = document.getElementById('keyList');
 
     async function api(path, options = {}) {
@@ -196,16 +203,38 @@ if (result.status === 'passed' &amp;&amp; result.state === expectedState) {
       const account = await api('me');
       authPrompt.hidden = true;
       authPrompt.style.display = 'none';
+      if (!account.password_set) {
+        passwordSetup.hidden = false;
+        passwordSetup.style.display = 'grid';
+        keyManager.hidden = true;
+        keyManager.style.display = 'none';
+        statusText.textContent = `Signed in as ${account.email}. Set a password to unlock API key management.`;
+        return;
+      }
+      passwordSetup.hidden = true;
+      passwordSetup.style.display = 'none';
       keyManager.hidden = false;
       keyManager.style.display = 'grid';
-      document.getElementById('signedInAs').textContent = `Signed in as ${account.username}`;
+      document.getElementById('signedInAs').textContent = `Signed in as ${account.email || account.username}`;
       statusText.textContent = 'Manage your API keys and daily usage below.';
       await loadKeys();
     }
 
+    passwordSetup.addEventListener('submit', async event => {
+      event.preventDefault();
+      const password = new FormData(passwordSetup).get('password');
+      try {
+        await api('password', { method: 'POST', body: JSON.stringify({ password }) });
+        passwordSetup.reset();
+        await showAccount();
+      } catch (error) { statusText.textContent = error.message; }
+    });
+
     document.getElementById('signOut').addEventListener('click', async () => {
       try { await api('logout', { method: 'POST', body: '{}' }); } catch {}
       document.getElementById('keyForm').reset();
+      passwordSetup.hidden = true;
+      passwordSetup.style.display = 'none';
       showAuthRequired();
     });
 
