@@ -57,6 +57,7 @@ export async function onRequest({ request, env, params }) {
 
   if (route === 'google/callback' && request.method === 'GET') {
     const url = new URL(request.url);
+    try {
     const state = url.searchParams.get('state') || '';
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !state || state !== requestCookie(request, 'capb_google_oauth_state')) {
       return Response.redirect(new URL('/login?google_error=1', url.origin), 303);
@@ -104,6 +105,10 @@ export async function onRequest({ request, env, params }) {
     headers.append('Set-Cookie', sessionCookie(token));
     headers.append('Set-Cookie', 'capb_google_oauth_state=; Path=/api/account/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
     return new Response(null, { status: 303, headers });
+    } catch (error) {
+      console.error('Google sign-in callback failed', error);
+      return Response.redirect(new URL('/login?google_error=1', url.origin), 303);
+    }
   }
 
   if (route === 'register' && request.method === 'POST') {
