@@ -1,3 +1,5 @@
+import { errorPage } from './_utils/error-page.js';
+
 function forbidden(message) {
   const safeMessage = message.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   const html = `<!doctype html>
@@ -25,7 +27,7 @@ async function continueSafely(context) {
   try { return await context.next(); }
   catch (error) {
     console.error('CAPB request failed', error?.name || 'UnknownError');
-    return overloaded();
+    return errorPage(context, 503, 'CAPB is temporarily busy or unavailable. Please try again shortly.');
   }
 }
 
@@ -55,7 +57,7 @@ export async function onRequest(context) {
     const country = context.request.cf?.country;
     const clientIp = context.request.headers.get('CF-Connecting-IP')?.trim();
     if (!clientIp || country !== 'AU') {
-      return forbidden('Admin access is available only from Australia. Requests without a verifiable Cloudflare IP and country are denied.');
+      return errorPage(context, 403, 'Admin access is restricted to Australia.');
     }
     if (pathname.toLowerCase() === '/admin' || pathname.toLowerCase().startsWith('/admin/')) {
       let canonicalPath = `/Admin${pathname.slice(6)}`;
@@ -67,5 +69,5 @@ export async function onRequest(context) {
     return continueSafely(context);
   }
 
-  return forbidden('This path is private and is not available as a public file.');
+  return errorPage(context, 403, 'This path is private and is not available as a public file.');
 }

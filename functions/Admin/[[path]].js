@@ -1,4 +1,5 @@
 import { hasAdminSession } from '../_utils/admin-auth.js';
+import { errorPage } from '../_utils/error-page.js';
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -14,10 +15,7 @@ export async function onRequest(context) {
   }
 
   if (!signedIn) {
-    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>403 · Access denied</title><link rel="stylesheet" href="/functions/styles.css"></head><body><main class="app-shell error-shell error-shell--403"><h1>403</h1><p>This admin page needs an active owner sign-in.</p><div class="error-actions"><a class="main-page-btn" href="/Admin/">Go to Admin sign in</a><a class="main-page-btn" href="/">Go to Main Page</a></div><footer class="footer"><span>Made By Aarham</span><span>CAPTCHA Both</span><span><strong>Copyright 2026 &copy;</strong></span><a href="/">Home</a></footer></main></body></html>`, {
-      status: 403,
-      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
-    });
+    return errorPage(context, 403, 'This admin page needs an active owner sign-in.');
   }
   const response = await context.next();
   const headers = new Headers(response.headers);
