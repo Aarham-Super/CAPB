@@ -28,6 +28,10 @@ async function sign(value, secret) {
   return btoa(String.fromCharCode(...new Uint8Array(signature))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 }
 
+export function hashSignupIp(ipAddress, secret) {
+  return sign(`signup-ip:${ipAddress}`, secret);
+}
+
 export async function hashPassword(password, salt = randomToken(16)) {
   const material = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: encoder.encode(salt), iterations: 210000, hash: 'SHA-256' }, material, 256);

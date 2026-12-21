@@ -1,4 +1,4 @@
-import { clearSessionCookie, createRecaptchaAssessment, createSession, digest, getAccountId, hashPassword, json, randomToken, sameOrigin, sessionCookie, verifyPassword } from '../../_utils/customer-api.js';
+import { clearSessionCookie, createRecaptchaAssessment, createSession, digest, getAccountId, hashPassword, hashSignupIp, json, randomToken, sameOrigin, sessionCookie, verifyPassword } from '../../_utils/customer-api.js';
 
 function cookieResponse(accountId, secret) {
   return createSession(accountId, secret).then(token => json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) }));
@@ -29,6 +29,11 @@ export async function onRequest({ request, env, params }) {
     const password = typeof body.password === 'string' ? body.password : '';
     if (!/^[A-Za-z0-9_-]{3,8}$/.test(username)) return json({ error: 'Username must be 3–8 letters, numbers, underscores, or hyphens.' }, 400);
     if (password.length < 8 || password.length > 128) return json({ error: 'Password must be 8–128 characters.' }, 400);
+    const clientIp = request.headers.get('CF-Connecting-IP')?.trim();
+    if (!clientIp) return json({ error: 'Account creation requires a Cloudflare-verified client IP.' }, 403);
+    const signupIpHash = await hashSignupIp(clientIp, env.CUSTOMER_SESSION_SECRET || env.ADMIN_SESSION_SECRET);
+    const priorAccount = await env.CUSTOMER_DB.prepare('SELECT id FROM customer_accounts WHERE signup_ip_hash = ?').bind(signupIpHash).first();
+    if (priorAccount) return json({ error: 'An account has already been created from this IP. Please sign in instead.' }, 409);
     let accountAssessment;
     try { accountAssessment = await createRecaptchaAssessment(body.recaptchaToken, 'capb_account_register', env, request); }
     catch { return json({ error: 'Could not reach the reCAPTCHA assessment service. Try again shortly.' }, 502); }
@@ -36,9 +41,10 @@ export async function onRequest({ request, env, params }) {
     const id = randomToken(18);
     const passwordData = await hashPassword(password);
     try {
-      await env.CUSTOMER_DB.prepare('INSERT INTO customer_accounts (id, username, password_salt, password_hash) VALUES (?, ?, ?, ?)')
-        .bind(id, username, passwordData.salt, passwordData.hash).run();
+      await env.CUSTOMER_DB.prepare('INSERT INTO customer_accounts (id, username, password_salt, password_hash, signup_ip_hash) VALUES (?, ?, ?, ?, ?)')
+        .bind(id, username, passwordData.salt, passwordData.hash, signupIpHash).run();
     } catch (error) {
+      if (String(error).includes('signup_ip_hash')) return json({ error: 'An account has already been created from this IP. Please sign in instead.' }, 409);
       if (String(error).includes('UNIQUE')) return json({ error: 'That username is already in use.' }, 409);
       throw error;
     }
