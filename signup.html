@@ -7,7 +7,7 @@
   <meta name="description" content="Create a CAPTCHA Both developer account to manage verification API keys.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/New-CAPB-LOGO-CHANGED-cropped.ico" sizes="any">
-  <link rel="stylesheet" href="/functions/styles.css">
+  <link rel="stylesheet" href="/site.css">
   <script src="https://www.google.com/recaptcha/enterprise.js?render=6Ld-L0MuAAAAAJ-jndckJGl3SlglqjSxZ2gYZ_IX"></script>
   <script src="/site-settings.js" defer></script>
   <title>Create an Account | CAPTCHA Both</title>
@@ -34,8 +34,8 @@
       </section>
       <form id="signupForm" class="signup-card">
         <h2>Set up your account</h2>
-        <label>Username<input name="username" required minlength="3" maxlength="24" autocomplete="username" pattern="[A-Za-z0-9_-]{3,24}" placeholder="3–24 letters, numbers, _ or -"></label>
-        <label>Password<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters"></label>
+        <label>Username<input name="username" required minlength="3" maxlength="8" autocomplete="username" pattern="[A-Za-z0-9_-]{3,8}" placeholder="3–8 letters, numbers, _ or -"></label>
+        <label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters"></label>
         <p class="signup-note">Your password is protected with a salted hash, not saved as readable text.</p>
         <button id="createAccount" type="submit">Create account</button>
         <p id="signupStatus" role="status" aria-live="polite"></p>

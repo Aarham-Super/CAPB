@@ -27,8 +27,8 @@ export async function onRequest({ request, env, params }) {
     try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
     const username = typeof body.username === 'string' ? body.username.trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';
-    if (!/^[A-Za-z0-9_-]{3,24}$/.test(username)) return json({ error: 'Username must be 3–24 letters, numbers, underscores, or hyphens.' }, 400);
-    if (password.length < 12 || password.length > 128) return json({ error: 'Password must be 12–128 characters.' }, 400);
+    if (!/^[A-Za-z0-9_-]{3,8}$/.test(username)) return json({ error: 'Username must be 3–8 letters, numbers, underscores, or hyphens.' }, 400);
+    if (password.length < 8 || password.length > 128) return json({ error: 'Password must be 8–128 characters.' }, 400);
     let accountAssessment;
     try { accountAssessment = await createRecaptchaAssessment(body.recaptchaToken, 'capb_account_register', env, request); }
     catch { return json({ error: 'Could not reach the reCAPTCHA assessment service. Try again shortly.' }, 502); }
